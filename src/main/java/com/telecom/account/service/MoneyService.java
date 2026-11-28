@@ -3,17 +3,20 @@ package com.telecom.account.service;
 import com.telecom.account.dto.CreditRequest;
 import com.telecom.account.dto.FinancialResult;
 import com.telecom.account.entity.ServiceAccount;
+import com.telecom.account.model.CreditRecoveryPayload;
 import com.telecom.account.model.TxnDirection;
 import com.telecom.account.model.TxnSourceType;
 import com.telecom.account.repository.FinancialTransactionDAO;
 import com.telecom.account.repository.ServiceAccountDAO;
 import com.telecom.operations.dto.OperationResult;
+import com.telecom.operations.entity.OperationRequest;
 import com.telecom.operations.model.*;
 import com.telecom.operations.repository.OperationRequestDAO;
 import com.telecom.operations.service.OperationClaimService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -33,6 +36,7 @@ public class MoneyService {
     private final FinancialTransactionDAO financialTxnDAO;
     private final OperationRequestDAO operationRequestDAO;
     private final OperationClaimService operationClaimService;
+    private final ObjectMapper mapper;
 
     public MoneyService(
             ServiceAccountDAO accountDAO,
@@ -40,7 +44,8 @@ public class MoneyService {
             DataSource dataSource,
             FinancialTransactionDAO financialTxnDAO,
             OperationRequestDAO operationRequestDAO,
-            OperationClaimService operationClaimService
+            OperationClaimService operationClaimService,
+            ObjectMapper mapper
         ) {
         this.accountDAO = accountDAO;
         this.moneyCore = moneyCore;
@@ -48,6 +53,7 @@ public class MoneyService {
         this.financialTxnDAO = financialTxnDAO;
         this.operationRequestDAO = operationRequestDAO;
         this.operationClaimService = operationClaimService;
+        this.mapper = mapper;
     }
 
     public OperationResult creditMoney(
@@ -78,16 +84,54 @@ public class MoneyService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Operation is still processing");
         }
 
+        return processCreditWithRety(
+                claim.operationRequestId(),
+                accountId,
+                request,
+                null,
+                0L
+        );
+    }
+
+    private OperationResult processCreditOnce(
+            UUID operationId,
+            UUID accountId,
+            CreditRequest request,
+            String workerId,
+            Long fence
+    ) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
 
             connection.setAutoCommit(false);
 
             try {
-                OperationStatus operationStatus = operationRequestDAO.findStatusByIdForUpdate(connection, claim.operationRequestId());
+                OperationStatus operationStatus = operationRequestDAO.findStatusByIdForUpdate(connection, operationId);
+
+                if (operationStatus == OperationStatus.SUCCEEDED || operationStatus == OperationStatus.FAILED) {
+                    OperationResult existingResult = operationRequestDAO.findCompletedResult(connection, operationId);
+                    connection.commit();
+                    return existingResult;
+                }
 
                 if (operationStatus != OperationStatus.PROCESSING) {
                     throw new IllegalStateException("Operation is not in PROCESSING status");
                 }
+
+                boolean hasRight = operationRequestDAO.hasExecutionRight(
+                        connection,
+                        operationId,
+                        workerId,
+                        fence
+                );
+
+                if (!hasRight) {
+                    if (workerId == null) {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT, "Operation is being recovered");
+                    }
+
+                    throw new IllegalStateException("Worker has lost execution right");
+                }
+
 
                 ServiceAccount account = accountDAO.findByIdForUpdate(connection, accountId);
 
@@ -96,7 +140,7 @@ public class MoneyService {
                     return failCredit(
                             connection,
                             request,
-                            claim.operationRequestId(),
+                            operationId,
                             "ACCOUNT_NOT_FOUND",
                             "Account not found"
                     );
@@ -105,7 +149,7 @@ public class MoneyService {
                     return failCredit(
                             connection,
                             request,
-                            claim.operationRequestId(),
+                            operationId,
                             "SUBSCRIBER_MISMATCH",
                             "Account does not belong to subscriber"
                     );
@@ -114,7 +158,7 @@ public class MoneyService {
                     return failCredit(
                             connection,
                             request,
-                            claim.operationRequestId(),
+                            operationId,
                             "ACCOUNT_NOT_ACTIVE",
                             "Account is not active"
                     );
@@ -132,7 +176,7 @@ public class MoneyService {
                     return failCredit(
                             connection,
                             request,
-                            claim.operationRequestId(),
+                            operationId,
                             "CREDIT_REJECTED",
                             e.getMessage()
                     );
@@ -140,7 +184,7 @@ public class MoneyService {
                     return failCredit(
                             connection,
                             request,
-                            claim.operationRequestId(),
+                            operationId,
                             "BALANCE_LIMIT_EXCEEDED",
                             "Balance limit exceeded"
                     );
@@ -165,7 +209,7 @@ public class MoneyService {
                 int insertedRows = financialTxnDAO.insertTransaction(
                         connection,
                         txnId,
-                        claim.operationRequestId(),
+                        operationId,
                         account.getId(),
                         account.getSubscriberId(),
                         null,
@@ -176,7 +220,7 @@ public class MoneyService {
                         oldBalance,
                         newBalance,
                         eligibilityCheckedAt,
-                        "CREDIT:" + claim.operationRequestId()
+                        "CREDIT:" + operationId
                 );
 
                 if (insertedRows != 1) {
@@ -194,7 +238,7 @@ public class MoneyService {
                 OperationResult result = new OperationResult(
                         request.requestId(),
                         OperationName.CREDIT,
-                        claim.operationRequestId().toString(),
+                        operationId.toString(),
                         OperationStatus.SUCCEEDED,
                         "CREDIT_SUCCESS",
                         "Credit completed successfully",
@@ -208,7 +252,7 @@ public class MoneyService {
 
                 int completedRows = operationRequestDAO.completeOperation(
                         connection,
-                        claim.operationRequestId(),
+                        operationId,
                         result
                 );
 
@@ -225,8 +269,49 @@ public class MoneyService {
                     connection.rollback();
                 } catch (SQLException rollbackError) {
                     e.addSuppressed(rollbackError);
+
+                    throw new IllegalStateException("Rollback failed, cant safely retry", e);
                 }
                 throw e;
+            }
+        }
+    }
+
+    private OperationResult processCreditWithRety(
+            UUID operationId,
+            UUID accountId,
+            CreditRequest request,
+            String workerId,
+            Long fence
+    ) throws SQLException {
+        final int maxAttempts = 3;
+        int attempt = 0;
+
+        while (true) {
+            attempt++;
+            try {
+                return processCreditOnce(
+                        operationId,
+                        accountId,
+                        request,
+                        workerId,
+                        fence
+                );
+            } catch (SQLException e) {
+                int error = e.getErrorCode();
+                boolean retry = (error == 1213 || error == 1205);
+
+                if (!retry || attempt >= maxAttempts) {
+                    throw e;
+                }
+
+                try {
+                    Thread.sleep(100L * attempt);
+                } catch (InterruptedException interrupt) {
+                    Thread.currentThread().interrupt();
+
+                    throw new IllegalStateException("Credit interrupt", interrupt);
+                }
             }
         }
     }
@@ -268,5 +353,53 @@ public class MoneyService {
         connection.commit();
 
         return result;
+    }
+
+    public void recoverCredit(
+            UUID operationId,
+            String workerId,
+            Long fence
+    ) throws SQLException {
+        OperationRecoveryData data;
+
+        try (Connection connection = dataSource.getConnection()) {
+            data = operationRequestDAO.findCreditRecoveryData(
+                    connection,
+                    operationId
+            );
+
+            if (data == null) {
+                return;
+            }
+
+            CreditRecoveryPayload payload = mapper.readValue(
+                    data.canonicalPayload(),
+                    CreditRecoveryPayload.class
+            );
+
+            if (payload == null
+                    || payload.accountId() == null
+                    || payload.subscriberId() == null
+                    || payload.amountVnd() == null
+                    || data.requestId() == null
+                    || data.requestId().isBlank()
+            ) {
+                throw new IllegalStateException("Invalid credit recovery data");
+            }
+
+            CreditRequest request = new CreditRequest(
+                    data.requestId(),
+                    payload.subscriberId(),
+                    payload.amountVnd()
+            );
+
+            processCreditWithRety(
+                    operationId,
+                    payload.accountId(),
+                    request,
+                    workerId,
+                    fence
+            );
+        }
     }
 }

@@ -3,6 +3,7 @@ package com.telecom.operations.repository;
 import com.telecom.operations.dto.OperationResult;
 import com.telecom.operations.entity.OperationRequest;
 import com.telecom.operations.model.OperationClaimData;
+import com.telecom.operations.model.OperationRecoveryData;
 import com.telecom.operations.model.OperationStatus;
 import com.telecom.operations.model.RequestKey;
 import com.telecom.operations.service.CanonicalPayload;
@@ -12,6 +13,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -74,9 +77,10 @@ public class OperationRequestDAO {
                 canonical_payload,
                 status,
                 received_at,
+                retry_at,
                 fence,
                 attempt_count
-            ) VALUES (?,?,?,?,?,CAST(? AS JSON),?,?,0,0)
+            ) VALUES (?,?,?,?,?,CAST(? AS JSON),?,?,DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 60 SECOND),0,0)
             """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -118,6 +122,35 @@ public class OperationRequestDAO {
         }
     }
 
+    public OperationResult findCompletedResult(
+            Connection connection,
+            UUID operationId
+    ) throws SQLException {
+        String sql = """
+                SELECT response_payload FROM operation_request
+                WHERE id = ?
+                AND status IN ("SUCCEEDED", "FAILED")
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, operationId.toString());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new IllegalStateException("Complete operation not found");
+                }
+
+                String json = rs.getString("response_payload");
+
+                if (json == null || json.isBlank()) {
+                    throw new IllegalStateException("Operation has no response payload");
+                }
+
+                return mapper.readValue(json, OperationResult.class);
+            }
+        }
+    }
+
     public int completeOperation(
             Connection connection,
             UUID operationId,
@@ -128,7 +161,10 @@ public class OperationRequestDAO {
                 SET status = ?,
                     response_payload = CAST(? AS JSON),
                     result_code = ?,
-                    completed_at = UTC_TIMESTAMP(6)
+                    completed_at = UTC_TIMESTAMP(6),
+                    retry_at = null,
+                    lease_owner = null,
+                    lease_until = null
                 WHERE id = ?
                 AND status = 'PROCESSING'
                 """;
@@ -148,6 +184,150 @@ public class OperationRequestDAO {
             ps.setString(4, operationId.toString());
 
             return ps.executeUpdate();
+        }
+    }
+
+    public List<UUID> findRecoverableCredits(
+            Connection connection,
+            int limit
+    ) throws SQLException {
+        String sql = """
+                SELECT id FROM operation_request
+                WHERE status = "PROCESSING"
+                    AND operation = "CREDIT"
+                    AND retry_at <= UTC_TIMESTAMP(6)
+                    AND (
+                        lease_until IS NULL
+                        OR lease_until <= UTC_TIMESTAMP(6)
+                    )
+                ORDER BY retry_at, id
+                LIMIT ?
+                """;
+
+        List<UUID> operationIds = new ArrayList<>();
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    operationIds.add(UUID.fromString(rs.getString("id")));
+                }
+            }
+
+            return operationIds;
+        }
+    }
+
+    public Long tryAcquireRecoveyLease(
+            Connection connection,
+            UUID operationId,
+            String workerId
+    ) throws SQLException {
+        String sql = """
+                UPDATE operation_request
+                SET lease_owner = ?,
+                    lease_until = DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 60 SECOND),
+                    retry_at = DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 60 SECOND),
+                    attempt_count = attempt_count + 1,
+                    fence = fence + 1
+                WHERE id = ?
+                AND operation = "CREDIT"
+                    AND status = "PROCESSING"
+                    AND retry_at <= UTC_TIMESTAMP(6)
+                    AND (
+                        lease_until IS NULL
+                        OR lease_until <= UTC_TIMESTAMP(6)
+                    )
+               \s""";
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, workerId);
+            ps.setString(2, operationId.toString());
+
+            if (ps.executeUpdate() != 1) {
+                return null;
+            }
+
+            String fenceSql = """
+                    SELECT fence
+                    FROM operation_request
+                    WHERE id = ?
+                    """;
+
+            try (PreparedStatement pst = connection.prepareStatement(fenceSql)) {
+
+                pst.setString(1, operationId.toString());
+
+                try (ResultSet rs = pst.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new IllegalStateException("Operation not found after acquiring lease");
+                    }
+
+                    return rs.getLong("fence");
+                }
+            }
+
+        }
+    }
+
+    public OperationRecoveryData findCreditRecoveryData(
+            Connection connection,
+            UUID operationId
+    ) throws SQLException {
+        String sql = """
+                SELECT id, request_id, canonical_payload
+                FROM operation_request
+                WHERE id = ?
+                    AND operation = "CREDIT"
+                    AND status = "PROCESSING"
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, operationId.toString());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+
+                return new OperationRecoveryData(
+                        operationId,
+                        rs.getString("request_id"),
+                        rs.getString("canonical_payload")
+                );
+            }
+        }
+    }
+
+    public boolean hasExecutionRight(
+            Connection connection,
+            UUID operationId,
+            String workerId,
+            long fence
+    ) throws SQLException {
+        String sql = """
+                SELECT 1 FROM operation_request
+                WHERE id = ?
+                AND operation = 'CREDIT'
+                AND status = 'PROCESSING'
+                AND fence = ?
+                AND lease_owner <=> ?
+                AND (
+                    lease_owner IS NULL
+                    OR lease_until > UTC_TIMESTAMP(6)
+                )
+                FOR UPDATE
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, operationId.toString());
+            ps.setLong(2, fence);
+            ps.setString(3, workerId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 }

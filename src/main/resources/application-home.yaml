@@ -11,7 +11,7 @@ spring:
       minimum-idle: 5
       connection-timeout: 30000
       transaction-isolation: TRANSACTION_READ_COMMITTED
-      connection-init-sql: SET time_zone = '+00:00'
+      connection-init-sql: "SET SESSION time_zone = '+00:00', innodb_lock_wait_timeout = 5"
   flyway:
     # Chưa có migration nghiệp vụ; sẽ bổ sung ở bước dựng schema cho module tiền.
     enabled: true
