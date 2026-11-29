@@ -1,0 +1,40 @@
+-- [23:15:37.204] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT ad02 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09877109613','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',0,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+1ca3cdd3-ec10-11f1-81c2-3a43708001fb	1ca3cdca-ec10-11f1-81c2-3a43708001fb	1ca3cdc4-ec10-11f1-81c2-3a43708001fb
+
+-- [23:15:37.893] (root) SELECT COUNT(*) FROM operation_request WHERE operation='CREDIT' AND status='PROCESSING' AND retry_at IS NOT NULL
+0
+
+-- [23:15:38.168] (root) INSERT INTO operation_request (id,caller_id,request_id,operation,fingerprint,canonical_payload,status,received_at,retry_at,fence,attempt_count) WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM s WHERE n<1000) SELECT UUID(),'bp-seed-20261129231230',CONCAT('seed-',n),'CREDIT',SHA2(CONCAT('seed-',n),256),JSON_OBJECT('seed',n),'PROCESSING',UTC_TIMESTAMP(6),UTC_TIMESTAMP(6)+INTERVAL 1 DAY,0,0 FROM s
+
+
+-- [23:15:38.299] (root) SELECT COUNT(*) FROM operation_request WHERE operation='CREDIT' AND status='PROCESSING' AND retry_at IS NOT NULL
+1000
+
+-- [23:15:38.428] (root) SELECT COUNT(*) FROM operation_request WHERE caller_id='it-ad02-29231230' AND request_id='AD-02-20261129231230-R1'
+0
+
+-- [23:15:38.552] (root) SELECT status FROM operation_request WHERE caller_id='it-ad02-29231230' AND request_id='AD-02-20261129231230-D'
+SUCCEEDED
+
+-- [23:15:38.753] (root) UPDATE operation_request SET status='FAILED', result_code='TEST_CLOSED', retry_at=NULL, completed_at=UTC_TIMESTAMP(6) WHERE caller_id='bp-seed-20261129231230' AND request_id='seed-1'
+
+
+-- [23:15:38.865] (root) SELECT COUNT(*) FROM operation_request WHERE operation='CREDIT' AND status='PROCESSING' AND retry_at IS NOT NULL
+999
+
+-- [23:15:39.466] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='1ca3cdd3-ec10-11f1-81c2-3a43708001fb'
+2
+
+-- [23:15:39.645] (root) UPDATE operation_request SET status='PROCESSING', result_code=NULL, retry_at=UTC_TIMESTAMP(6)+INTERVAL 1 DAY, completed_at=NULL WHERE caller_id='bp-seed-20261129231230' AND request_id='seed-1'
+
+
+-- [23:15:39.756] (root) SELECT COUNT(*) FROM operation_request WHERE operation='CREDIT' AND status='PROCESSING' AND retry_at IS NOT NULL
+1000
+
+-- [23:15:39.875] (root) SELECT COUNT(*) FROM operation_request WHERE caller_id='bp-seed-20261129231230' AND status='PROCESSING' AND attempt_count=0 AND fence=0
+1000
+
+-- [23:15:40.463] (root) SELECT COUNT(*) FROM operation_request WHERE operation='CREDIT' AND status='PROCESSING' AND retry_at IS NOT NULL
+0
+

@@ -1,0 +1,27 @@
+Test: CC-03 - Request trùng khi operation đang PROCESSING: không tạo thêm, không cộng hai lần, 202 != SUCCEEDED
+Status: PASS
+ElapsedMs: 3163
+
+[PASS] 20 phản hồi 202 (kể cả bản trùng) | expected=[20] actual=[20]
+[PASS] tất cả trả cùng một correlationId (cùng một operation) | expected=[1] actual=[1]
+[PASS] mọi body là PROCESSING (202 chưa phải SUCCEEDED) | expected=[PROCESSING] actual=[PROCESSING]
+[PASS] đúng 1 operation_request | expected=[1] actual=[1]
+[PASS] DB: operation vẫn PROCESSING khi bị chặn | expected=[PROCESSING] actual=[PROCESSING]
+[PASS] khi-còn-bị-chặn balance không đổi | expected=[10000] actual=[10000]
+[PASS] khi-còn-bị-chặn account.version không đổi | expected=[0] actual=[0]
+[PASS] khi-còn-bị-chặn không có financial_transaction mới | expected=[0] actual=[0]
+[PASS] operation hoàn tất SUCCEEDED sau khi nhả lock
+[PASS] replay trả 200 | expected=[200] actual=[200]
+[PASS] replay status | expected=[SUCCEEDED] actual=[SUCCEEDED]
+[PASS] CC-03 số financial_transaction | expected=[1] actual=[1]
+[PASS] CC-03 account.version tăng đúng số lần cập nhật thành công | expected=[1] actual=[1]
+[PASS] CC-03 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[12500] actual=[12500]
+[PASS] CC-03 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] CC-03 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] CC-03 balance_after của ledger cuối == balance hiện tại | expected=[12500] actual=[12500]
+[PASS] CC-03 không operation nào có >1 ledger | expected=[0] actual=[0]
+[PASS] CC-03 operation đã hoàn tất không còn retry_at/lease_owner/lease_until | expected=[0] actual=[0]
+
+Ghi chú:
+- Session 'cc03' giữ row lock service_account.id=fa9d4e3a-ec0f-11f1-81c2-3a43708001fb (BEGIN; SELECT ... FOR UPDATE).
+- CC-03 - phản hồi cuối cùng của client: HTTP 202 x20; tổng số lần bị 503 rồi gửi lại cùng requestId/payload: 17; tối đa 5 lần thử/request.

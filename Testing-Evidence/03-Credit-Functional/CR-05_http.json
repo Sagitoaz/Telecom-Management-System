@@ -1,0 +1,65 @@
+[
+  {
+    "step": "submit",
+    "time": "2026-11-29T23:13:34.0574098+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/d318dfaa-ec0f-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-cr05-29231230"
+      },
+      "body": "{\"requestId\":\"CR-05-20261129231230-1\",\"subscriberId\":\"d318dfa8-ec0f-11f1-81c2-3a43708001fb\",\"amountVnd\":10000000}"
+    },
+    "response": {
+      "status": 202,
+      "elapsedMs": 101,
+      "body": {
+        "requestId": "CR-05-20261129231230-1",
+        "operation": "CREDIT",
+        "correlationId": "32fa71fa-5f76-45d4-89f6-cfd6902ea9e6",
+        "status": "PROCESSING",
+        "code": "CREDIT_ACCEPTED",
+        "message": "Credit operation accepted for processing",
+        "completedAt": null,
+        "financial": null,
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "final-result(replay)",
+    "request": {
+      "method": "POST",
+      "accountId": "d318dfaa-ec0f-11f1-81c2-3a43708001fb",
+      "body": "{\"requestId\":\"CR-05-20261129231230-1\",\"subscriberId\":\"d318dfa8-ec0f-11f1-81c2-3a43708001fb\",\"amountVnd\":10000000}",
+      "caller": "it-cr05-29231230"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "requestId": "CR-05-20261129231230-1",
+        "operation": "CREDIT",
+        "correlationId": "32fa71fa-5f76-45d4-89f6-cfd6902ea9e6",
+        "status": "SUCCEEDED",
+        "code": "CREDIT_SUCCESS",
+        "message": "Credit completed successfully",
+        "completedAt": "2026-11-29T16:13:34.1914446Z",
+        "financial": {
+          "txnId": "0bfeef1a-f3ed-4cfd-9af9-3c4cbca7fc3a",
+          "accountId": "d318dfaa-ec0f-11f1-81c2-3a43708001fb",
+          "amountVnd": 10000000,
+          "balanceBefore": 0,
+          "balanceAfter": 10000000
+        },
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  }
+]

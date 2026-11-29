@@ -1,0 +1,260 @@
+[
+  {
+    "step": "D (trước khi seed)",
+    "time": "2026-11-29T23:15:37.2996098+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-ad02-29231230"
+      },
+      "body": "{\"requestId\":\"AD-02-20261129231230-D\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":100}"
+    },
+    "response": {
+      "status": 202,
+      "elapsedMs": 87,
+      "body": {
+        "requestId": "AD-02-20261129231230-D",
+        "operation": "CREDIT",
+        "correlationId": "3c5f4bf3-206c-406b-ad95-532d9f1cf8ce",
+        "status": "PROCESSING",
+        "code": "CREDIT_ACCEPTED",
+        "message": "Credit operation accepted for processing",
+        "completedAt": null,
+        "financial": null,
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "final-result(replay)",
+    "request": {
+      "method": "POST",
+      "accountId": "1ca3cdd3-ec10-11f1-81c2-3a43708001fb",
+      "body": "{\"requestId\":\"AD-02-20261129231230-D\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":100}",
+      "caller": "it-ad02-29231230"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "requestId": "AD-02-20261129231230-D",
+        "operation": "CREDIT",
+        "correlationId": "3c5f4bf3-206c-406b-ad95-532d9f1cf8ce",
+        "status": "SUCCEEDED",
+        "code": "CREDIT_SUCCESS",
+        "message": "Credit completed successfully",
+        "completedAt": "2026-11-29T16:15:37.4105267Z",
+        "financial": {
+          "txnId": "6acb7a4c-ac36-459a-90ef-3c5aaa3538ea",
+          "accountId": "1ca3cdd3-ec10-11f1-81c2-3a43708001fb",
+          "amountVnd": 100,
+          "balanceBefore": 0,
+          "balanceAfter": 100
+        },
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "R1 khi backlog=1000",
+    "time": "2026-11-29T23:15:38.3097100+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-ad02-29231230"
+      },
+      "body": "{\"requestId\":\"AD-02-20261129231230-R1\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":200}"
+    },
+    "response": {
+      "status": 503,
+      "elapsedMs": 8,
+      "body": {
+        "timestamp": "2026-11-29T16:15:38.307Z",
+        "status": 503,
+        "error": "Service Unavailable",
+        "path": "/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits"
+      }
+    }
+  },
+  {
+    "step": "replay D khi backlog đầy",
+    "time": "2026-11-29T23:15:38.4373336+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-ad02-29231230"
+      },
+      "body": "{\"requestId\":\"AD-02-20261129231230-D\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":100}"
+    },
+    "response": {
+      "status": 503,
+      "elapsedMs": 8,
+      "body": {
+        "timestamp": "2026-11-29T16:15:38.436Z",
+        "status": 503,
+        "error": "Service Unavailable",
+        "path": "/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits"
+      }
+    }
+  },
+  {
+    "step": "R1 gửi lại khi backlog=999 (cùng requestId/payload)",
+    "time": "2026-11-29T23:15:38.9770361+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-ad02-29231230"
+      },
+      "body": "{\"requestId\":\"AD-02-20261129231230-R1\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":200}"
+    },
+    "response": {
+      "status": 202,
+      "elapsedMs": 109,
+      "body": {
+        "requestId": "AD-02-20261129231230-R1",
+        "operation": "CREDIT",
+        "correlationId": "1dcfb1e9-8caf-492b-bb29-4f95db2566b7",
+        "status": "PROCESSING",
+        "code": "CREDIT_ACCEPTED",
+        "message": "Credit operation accepted for processing",
+        "completedAt": null,
+        "financial": null,
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "final-result(replay)",
+    "request": {
+      "method": "POST",
+      "accountId": "1ca3cdd3-ec10-11f1-81c2-3a43708001fb",
+      "body": "{\"requestId\":\"AD-02-20261129231230-R1\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":200}",
+      "caller": "it-ad02-29231230"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "requestId": "AD-02-20261129231230-R1",
+        "operation": "CREDIT",
+        "correlationId": "1dcfb1e9-8caf-492b-bb29-4f95db2566b7",
+        "status": "SUCCEEDED",
+        "code": "CREDIT_SUCCESS",
+        "message": "Credit completed successfully",
+        "completedAt": "2026-11-29T16:15:39.0689571Z",
+        "financial": {
+          "txnId": "c6265f89-afdb-44ef-8862-42f47aff6192",
+          "accountId": "1ca3cdd3-ec10-11f1-81c2-3a43708001fb",
+          "amountVnd": 200,
+          "balanceBefore": 100,
+          "balanceAfter": 300
+        },
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "R2 khi backlog=1000",
+    "time": "2026-11-29T23:15:39.7657523+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-ad02-29231230"
+      },
+      "body": "{\"requestId\":\"AD-02-20261129231230-R2\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":300}"
+    },
+    "response": {
+      "status": 503,
+      "elapsedMs": 7,
+      "body": {
+        "timestamp": "2026-11-29T16:15:39.763Z",
+        "status": 503,
+        "error": "Service Unavailable",
+        "path": "/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits"
+      }
+    }
+  },
+  {
+    "step": "R3 sau khi backlog giảm hẳn",
+    "time": "2026-11-29T23:15:40.5570874+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-ad02-29231230"
+      },
+      "body": "{\"requestId\":\"AD-02-20261129231230-R3\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":400}"
+    },
+    "response": {
+      "status": 202,
+      "elapsedMs": 86,
+      "body": {
+        "requestId": "AD-02-20261129231230-R3",
+        "operation": "CREDIT",
+        "correlationId": "57aba66c-2801-46d7-ad49-e58d02026a80",
+        "status": "PROCESSING",
+        "code": "CREDIT_ACCEPTED",
+        "message": "Credit operation accepted for processing",
+        "completedAt": null,
+        "financial": null,
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "final-result(replay)",
+    "request": {
+      "method": "POST",
+      "accountId": "1ca3cdd3-ec10-11f1-81c2-3a43708001fb",
+      "body": "{\"requestId\":\"AD-02-20261129231230-R3\",\"subscriberId\":\"1ca3cdca-ec10-11f1-81c2-3a43708001fb\",\"amountVnd\":400}",
+      "caller": "it-ad02-29231230"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "requestId": "AD-02-20261129231230-R3",
+        "operation": "CREDIT",
+        "correlationId": "57aba66c-2801-46d7-ad49-e58d02026a80",
+        "status": "SUCCEEDED",
+        "code": "CREDIT_SUCCESS",
+        "message": "Credit completed successfully",
+        "completedAt": "2026-11-29T16:15:40.6456885Z",
+        "financial": {
+          "txnId": "1216c1f8-f710-40a1-89b9-6e30435aa458",
+          "accountId": "1ca3cdd3-ec10-11f1-81c2-3a43708001fb",
+          "amountVnd": 400,
+          "balanceBefore": 300,
+          "balanceAfter": 700
+        },
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  }
+]

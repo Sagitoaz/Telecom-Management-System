@@ -1,0 +1,11 @@
+Test: AD07 - Chống enqueue trùng: cùng operationId chỉ vào queue một lần (kể cả khi đang xử lý)
+Class: com.telecom.credit.it.MoneyQueueIT
+Method: AD07_duplicateOfferIsSuppressed
+Status: PASS
+Time: 0.005s
+
+Dòng bằng chứng (EVIDENCE) do test in ra:
+AD07 offer 3 lần cùng id => size=1
+AD07 id đang xử lý (chưa finish): offer lại không tăng size => 0
+AD07 sau finish(): offer lại => size=1
+

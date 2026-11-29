@@ -1,0 +1,20 @@
+Test: CC-04 - Thành công và thất bại nghiệp vụ trộn lẫn đồng thời trên cùng account
+Status: PASS
+ElapsedMs: 7076
+
+[PASS] tất cả operation hoàn tất
+[PASS] số SUCCEEDED | expected=[20] actual=[20]
+[PASS] số SUBSCRIBER_MISMATCH | expected=[10] actual=[10]
+[PASS] số CREDIT_REJECTED | expected=[10] actual=[10]
+[PASS] CC-04 số financial_transaction | expected=[20] actual=[20]
+[PASS] CC-04 account.version tăng đúng số lần cập nhật thành công | expected=[20] actual=[20]
+[PASS] CC-04 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[504210] actual=[504210]
+[PASS] CC-04 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] CC-04 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] CC-04 balance_after của ledger cuối == balance hiện tại | expected=[504210] actual=[504210]
+[PASS] CC-04 không operation nào có >1 ledger | expected=[0] actual=[0]
+[PASS] account khác không bị ghi sổ | expected=[0] actual=[0]
+[PASS] CC-04 operation đã hoàn tất không còn retry_at/lease_owner/lease_until | expected=[0] actual=[0]
+
+Ghi chú:
+- CC-04 - phản hồi cuối cùng của client: HTTP 202 x40; tổng số lần bị 503 rồi gửi lại cùng requestId/payload: 82; tối đa 10 lần thử/request.

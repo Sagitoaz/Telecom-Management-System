@@ -1,0 +1,18 @@
+Test: GLOBAL-01 - Đối soát toàn cục DB test sau mọi kịch bản (ledger, số dư, lease, transaction mở)
+Status: PASS
+ElapsedMs: 1850
+
+[PASS] không ledger sai số học | expected=[0] actual=[0]
+[PASS] mọi operation CREDIT SUCCEEDED đều có ledger | expected=[0] actual=[0]
+[PASS] mọi ledger đều thuộc operation SUCCEEDED (không ledger mồ côi / partial commit) | expected=[0] actual=[0]
+[PASS] không operation nào có >1 ledger | expected=[0] actual=[0]
+[PASS] account có ledger: version == số ledger và balance >= balance_after lớn nhất (credit-only) | expected=[0] actual=[0]
+[PASS] GLOBAL operation đã hoàn tất không còn retry_at/lease_owner/lease_until | expected=[0] actual=[0]
+[PASS] không còn transaction mở của app | expected=[0] actual=[0]
+[PASS] kết nối của app <= maximum-pool-size(10)
+[PASS] không có cảnh báo rò connection của HikariCP (instance hiện tại) | expected=[0] actual=[0]
+
+Ghi chú:
+- Thống kê operation_request toàn DB test: FAILED/ACCOUNT_NOT_ACTIVE=8, FAILED/ACCOUNT_NOT_FOUND=4, FAILED/CREDIT_REJECTED=52, FAILED/SUBSCRIBER_MISMATCH=44, FAILED/TEST_CLOSED=4225, SUCCEEDED/CREDIT_SUCCESS=3711
+- Tổng: operations=8044 ledgers=3711 accounts=428
+- Số dòng ERROR trong log instance hiện tại: 3 (phần lớn là lỗi có chủ đích do test inject; xem log)

@@ -1,0 +1,9 @@
+Test: AD07b - Chống enqueue trùng dưới đồng thời: 64 thread cùng offer một operationId
+Class: com.telecom.credit.it.MoneyQueueIT
+Method: AD07b_concurrentDuplicateOffersEnqueueOnce
+Status: PASS
+Time: 0.043s
+
+Dòng bằng chứng (EVIDENCE) do test in ra:
+AD07b 64 thread cùng offer 1 id => size=1
+

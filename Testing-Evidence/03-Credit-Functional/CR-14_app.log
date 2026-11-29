@@ -1,0 +1,1 @@
+2026-11-29T23:13:45.335+07:00  WARN 17276 --- [telecom-management] [o-18080-exec-10] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Method parameter 'accountId': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: not-a-uuid]

@@ -1,0 +1,24 @@
+Test: TX-03 - Row Lock Timeout (1205) lần 1 => retry nội bộ thành công (không cần recovery)
+Status: PASS
+ElapsedMs: 5805
+
+[PASS] HTTP 202 | expected=[202] actual=[202]
+[PASS] worker đang chờ row lock (performance_schema.data_lock_waits)
+[PASS] operation SUCCEEDED
+[PASS] MySQL đã raise đúng 1 lỗi 1205 (lần chờ đầu hết hạn) | expected=[1] actual=[1]
+[PASS] không có 1213 | expected=[0] actual=[0]
+[PASS] attempt_count=1 => hoàn tất trong CÙNG lease, tức retry nội bộ (không phải recovery) | expected=[1] actual=[1]
+[PASS] fence=1 | expected=[1] actual=[1]
+[PASS] thời gian hoàn tất (3.8 s) > innodb_lock_wait_timeout (2s) => đã qua ít nhất một lần timeout
+[PASS] TX-03 số financial_transaction | expected=[1] actual=[1]
+[PASS] TX-03 account.version tăng đúng số lần cập nhật thành công | expected=[1] actual=[1]
+[PASS] TX-03 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[2000] actual=[2000]
+[PASS] TX-03 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] TX-03 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] TX-03 balance_after của ledger cuối == balance hiện tại | expected=[2000] actual=[2000]
+[PASS] TX-03 không operation nào có >1 ledger | expected=[0] actual=[0]
+
+Ghi chú:
+- Session 'tx03' giữ row lock service_account.id=0a7fa398-ec10-11f1-81c2-3a43708001fb (BEGIN; SELECT ... FOR UPDATE).
+- performance_schema ER_LOCK_WAIT_TIMEOUT(1205): delta = 1
+- Thời gian client đo từ lúc POST tới lúc thấy SUCCEEDED = 3.8 s (lưu ý: KHÔNG dùng received_at - xem DEF-007: lệch 7 giờ theo múi giờ JVM).

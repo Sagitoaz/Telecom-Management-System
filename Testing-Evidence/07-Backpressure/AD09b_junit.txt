@@ -1,0 +1,9 @@
+Test: AD09b - Semaphore không bao giờ có quá 4 holder đồng thời (64 thread x 200 vòng) và không rò permit
+Class: com.telecom.credit.it.MoneyQueueIT
+Method: AD09b_semaphoreNeverExceeds4ConcurrentHolders
+Status: PASS
+Time: 0.062s
+
+Dòng bằng chứng (EVIDENCE) do test in ra:
+AD09b maxConcurrent=4 granted=12787 denied=13
+

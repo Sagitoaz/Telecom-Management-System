@@ -1,0 +1,22 @@
+Test: TX-05 - Deadlock có kiểm soát (1213) => retry nội bộ thành công
+Status: PASS
+ElapsedMs: 2343
+
+[PASS] HTTP 202 | expected=[202] actual=[202]
+[PASS] worker đang giữ lock operation_request và chờ account
+[PASS] MySQL phát hiện đúng 1 deadlock (1213) | expected=[1] actual=[1]
+[PASS] victim là Transaction B của ứng dụng (S1 không nhận ERROR 1213)
+[PASS] operation SUCCEEDED sau retry 1213
+[PASS] attempt_count=1 => retry 1213 nội bộ trong cùng lease | expected=[1] actual=[1]
+[PASS] fence=1 | expected=[1] actual=[1]
+[PASS] TX-05 số financial_transaction | expected=[1] actual=[1]
+[PASS] TX-05 account.version tăng đúng số lần cập nhật thành công | expected=[1] actual=[1]
+[PASS] TX-05 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[2000] actual=[2000]
+[PASS] TX-05 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] TX-05 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] TX-05 balance_after của ledger cuối == balance hiện tại | expected=[2000] actual=[2000]
+[PASS] TX-05 không operation nào có >1 ledger | expected=[0] actual=[0]
+
+Ghi chú:
+- Output S1 sau khi xin lock operation_request: 3312e4ba-7f58-49ca-a725-f698bab92168
+- performance_schema ER_LOCK_DEADLOCK(1213): delta = 1

@@ -1,0 +1,139 @@
+[
+  {
+    "step": "submit",
+    "time": "2026-11-29T23:14:13.6170123+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/eaca427b-ec0f-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-id08-29231230"
+      },
+      "body": "{\"requestId\":\"ID-08-20261129231230-1\",\"subscriberId\":\"eaca4278-ec0f-11f1-81c2-3a43708001fb\",\"amountVnd\":1000}"
+    },
+    "response": {
+      "status": 202,
+      "elapsedMs": 88,
+      "body": {
+        "requestId": "ID-08-20261129231230-1",
+        "operation": "CREDIT",
+        "correlationId": "f7d15256-227b-48ad-978d-8f137b7190eb",
+        "status": "PROCESSING",
+        "code": "CREDIT_ACCEPTED",
+        "message": "Credit operation accepted for processing",
+        "completedAt": null,
+        "financial": null,
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "final-result(replay)",
+    "request": {
+      "method": "POST",
+      "accountId": "eaca427b-ec0f-11f1-81c2-3a43708001fb",
+      "body": "{\"requestId\":\"ID-08-20261129231230-1\",\"subscriberId\":\"eaca4278-ec0f-11f1-81c2-3a43708001fb\",\"amountVnd\":1000}",
+      "caller": "it-id08-29231230"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "requestId": "ID-08-20261129231230-1",
+        "operation": "CREDIT",
+        "correlationId": "f7d15256-227b-48ad-978d-8f137b7190eb",
+        "status": "SUCCEEDED",
+        "code": "CREDIT_SUCCESS",
+        "message": "Credit completed successfully",
+        "completedAt": "2026-11-29T16:14:13.7241742Z",
+        "financial": {
+          "txnId": "1578400c-ed8a-4621-82cc-31427135b922",
+          "accountId": "eaca427b-ec0f-11f1-81c2-3a43708001fb",
+          "amountVnd": 1000,
+          "balanceBefore": 0,
+          "balanceAfter": 1000
+        },
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "đảo thứ tự khóa + khoảng trắng",
+    "time": "2026-11-29T23:14:14.0932244+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/eaca427b-ec0f-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-id08-29231230"
+      },
+      "body": "{  \"amountVnd\" : 1000 ,\n \"subscriberId\":\"eaca4278-ec0f-11f1-81c2-3a43708001fb\", \"requestId\":\"ID-08-20261129231230-1\" }"
+    },
+    "response": {
+      "status": 200,
+      "elapsedMs": 47,
+      "body": {
+        "requestId": "ID-08-20261129231230-1",
+        "operation": "CREDIT",
+        "correlationId": "f7d15256-227b-48ad-978d-8f137b7190eb",
+        "status": "SUCCEEDED",
+        "code": "CREDIT_SUCCESS",
+        "message": "Credit completed successfully",
+        "completedAt": "2026-11-29T16:14:13.7241742Z",
+        "financial": {
+          "txnId": "1578400c-ed8a-4621-82cc-31427135b922",
+          "accountId": "eaca427b-ec0f-11f1-81c2-3a43708001fb",
+          "amountVnd": 1000,
+          "balanceBefore": 0,
+          "balanceAfter": 1000
+        },
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "subscriberId viết HOA",
+    "time": "2026-11-29T23:14:14.1428519+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/eaca427b-ec0f-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-id08-29231230"
+      },
+      "body": "{\"requestId\":\"ID-08-20261129231230-1\",\"subscriberId\":\"EACA4278-EC0F-11F1-81C2-3A43708001FB\",\"amountVnd\":1000}"
+    },
+    "response": {
+      "status": 200,
+      "elapsedMs": 48,
+      "body": {
+        "requestId": "ID-08-20261129231230-1",
+        "operation": "CREDIT",
+        "correlationId": "f7d15256-227b-48ad-978d-8f137b7190eb",
+        "status": "SUCCEEDED",
+        "code": "CREDIT_SUCCESS",
+        "message": "Credit completed successfully",
+        "completedAt": "2026-11-29T16:14:13.7241742Z",
+        "financial": {
+          "txnId": "1578400c-ed8a-4621-82cc-31427135b922",
+          "accountId": "eaca427b-ec0f-11f1-81c2-3a43708001fb",
+          "amountVnd": 1000,
+          "balanceBefore": 0,
+          "balanceAfter": 1000
+        },
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  }
+]

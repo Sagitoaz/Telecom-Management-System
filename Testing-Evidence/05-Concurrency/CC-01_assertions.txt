@@ -1,0 +1,21 @@
+Test: CC-01 - 40 request requestId khác nhau cộng tiền đồng thời trên CÙNG một account
+Status: PASS
+ElapsedMs: 7553
+
+[PASS] mọi request cuối cùng được nhận với HTTP 202 | expected=[40] actual=[40]
+[PASS] body của mọi 202 là PROCESSING (không phải SUCCEEDED) | expected=[0] actual=[0]
+[PASS] tất cả operation rời trạng thái PROCESSING trong thời gian chờ
+[PASS] số operation SUCCEEDED | expected=[40] actual=[40]
+[PASS] tổng ledger == tổng amount đã gửi | expected=[16000] actual=[16000]
+[PASS] không operation nào phải lease/retry lần 2 | expected=[1] actual=[1]
+[PASS] CC-01 số financial_transaction | expected=[40] actual=[40]
+[PASS] CC-01 account.version tăng đúng số lần cập nhật thành công | expected=[40] actual=[40]
+[PASS] CC-01 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[1016000] actual=[1016000]
+[PASS] CC-01 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] CC-01 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] CC-01 balance_after của ledger cuối == balance hiện tại | expected=[1016000] actual=[1016000]
+[PASS] CC-01 không operation nào có >1 ledger | expected=[0] actual=[0]
+[PASS] CC-01 operation đã hoàn tất không còn retry_at/lease_owner/lease_until | expected=[0] actual=[0]
+
+Ghi chú:
+- CC-01 - phản hồi cuối cùng của client: HTTP 202 x40; tổng số lần bị 503 rồi gửi lại cùng requestId/payload: 53; tối đa 9 lần thử/request.

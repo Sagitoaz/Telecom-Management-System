@@ -1,0 +1,8 @@
+Test: CR-15 - amountVnd thập phân (100.5) không được âm thầm cắt thành 100
+Status: FAIL
+ElapsedMs: 4569
+
+[FAIL] amountVnd thập phân bị từ chối (DEF-003: thực tế bị chấp nhận và cắt phần thập phân) | expected=[400] actual=[202]
+
+Ghi chú:
+- Server nhận 202; số dư sau khi xử lý = 1100 (ban đầu 1000) => số tiền thực cộng = 100

@@ -1,0 +1,68 @@
+[
+  {
+    "step": "8 request bị từ chối ngay (503)",
+    "response": [
+      {
+        "RequestId": "AD-01-20261129231230-5",
+        "Status": 503,
+        "Body": "{\"timestamp\":\"2026-11-29T16:15:30.539Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/api/v1/accounts/189860aa-ec10-11f1-81c2-3a43708001fb/credits\"}"
+      },
+      {
+        "RequestId": "AD-01-20261129231230-6",
+        "Status": 503,
+        "Body": "{\"timestamp\":\"2026-11-29T16:15:30.542Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/api/v1/accounts/189860aa-ec10-11f1-81c2-3a43708001fb/credits\"}"
+      },
+      {
+        "RequestId": "AD-01-20261129231230-7",
+        "Status": 503,
+        "Body": "{\"timestamp\":\"2026-11-29T16:15:30.542Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/api/v1/accounts/189860aa-ec10-11f1-81c2-3a43708001fb/credits\"}"
+      },
+      {
+        "RequestId": "AD-01-20261129231230-8",
+        "Status": 503,
+        "Body": "{\"timestamp\":\"2026-11-29T16:15:30.542Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/api/v1/accounts/189860aa-ec10-11f1-81c2-3a43708001fb/credits\"}"
+      },
+      {
+        "RequestId": "AD-01-20261129231230-9",
+        "Status": 503,
+        "Body": "{\"timestamp\":\"2026-11-29T16:15:30.542Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/api/v1/accounts/189860aa-ec10-11f1-81c2-3a43708001fb/credits\"}"
+      },
+      {
+        "RequestId": "AD-01-20261129231230-10",
+        "Status": 503,
+        "Body": "{\"timestamp\":\"2026-11-29T16:15:30.546Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/api/v1/accounts/189860aa-ec10-11f1-81c2-3a43708001fb/credits\"}"
+      },
+      {
+        "RequestId": "AD-01-20261129231230-11",
+        "Status": 503,
+        "Body": "{\"timestamp\":\"2026-11-29T16:15:30.546Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/api/v1/accounts/189860aa-ec10-11f1-81c2-3a43708001fb/credits\"}"
+      },
+      {
+        "RequestId": "AD-01-20261129231230-12",
+        "Status": 503,
+        "Body": "{\"timestamp\":\"2026-11-29T16:15:30.546Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/api/v1/accounts/189860aa-ec10-11f1-81c2-3a43708001fb/credits\"}"
+      }
+    ]
+  },
+  {
+    "step": "4 request từng bị kẹt, hoàn tất sau khi nhả lock",
+    "response": [
+      {
+        "RequestId": "AD-01-20261129231230-1",
+        "Status": 202
+      },
+      {
+        "RequestId": "AD-01-20261129231230-2",
+        "Status": 202
+      },
+      {
+        "RequestId": "AD-01-20261129231230-3",
+        "Status": 202
+      },
+      {
+        "RequestId": "AD-01-20261129231230-4",
+        "Status": 202
+      }
+    ]
+  }
+]

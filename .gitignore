@@ -1,14 +1,55 @@
-.idea/
-*.iml
-.vscode/
+# ============================================================
+# Telecom-Management-System .gitignore
+# Lưu ý: Testing-Evidence/ là bằng chứng kiểm thử (có cả *.log, *.json,
+# *.txt, *.png) nên KHÔNG được ignore, và không dùng "*.log" toàn cục.
+# ============================================================
 
-# Build outputs
+# --- Build output (Maven / Java) ---
 target/
 out/
 *.class
+hs_err_pid*
+replay_pid*
 
-# Local system files
+# --- Biến môi trường / bí mật (giữ lại file mẫu) ---
+.env
+.env.*
+!.env.example
+
+# --- IDE / editor ---
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+nbproject/
+
+# --- Cấu hình cục bộ của AI agent ---
+.claude/settings.local.json
+
+# --- Log chạy ứng dụng ở thư mục gốc (không ảnh hưởng Testing-Evidence/) ---
+/logs/
+/*.log
+
+# --- Báo cáo (reports/): môi trường và cache sinh ra khi dựng pptx ---
+reports/assets/.venv/
+reports/assets/.pip-cache/
+reports/assets/.pycache/
+reports/assets/node_modules/
+# File khóa tạm của PowerPoint khi đang mở deck
+~$*.pptx
+~$*.ppt
+
+# --- Python / Node chung ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+node_modules/
+
+# --- File hệ điều hành ---
 .DS_Store
 Thumbs.db
-
-.env
+Desktop.ini

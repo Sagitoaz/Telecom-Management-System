@@ -1,0 +1,55 @@
+Test: RC-01 - Crash (kill -9) sau Transaction A / trước hoàn tất B: restart tự recovery, mỗi operation đúng MỘT lần
+Status: PASS
+ElapsedMs: 66968
+
+[PASS] submit#1 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#2 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#3 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#4 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#5 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#6 HTTP 202 | expected=[202] actual=[202]
+[PASS] worker bị chặn ở bước khoá account
+[PASS] đúng 4 worker (WORKER_COUNT=4) bị chặn dù có 6 operation => pool worker giới hạn 4 | expected=[4] actual=[4]
+[PASS] 4 operation đã được worker lease (attempt_count=1) | expected=[4] actual=[4]
+[PASS] 2 operation chỉ nằm trong queue RAM (attempt_count=0) | expected=[2] actual=[2]
+[PASS] tiến trình instance test (PID 26836) đã bị kill
+[PASS] không còn transaction mở của app cũ
+[PASS] sau-crash balance không đổi | expected=[10000] actual=[10000]
+[PASS] sau-crash account.version không đổi | expected=[0] actual=[0]
+[PASS] sau-crash không có financial_transaction mới | expected=[0] actual=[0]
+[PASS] cả 6 operation vẫn PROCESSING sau crash (không mất) | expected=[6] actual=[6]
+[PASS] 2 operation chưa lease được recovery nhặt ngay sau restart (mất 0s kể từ khi app sẵn sàng)
+[PASS] cả 6 operation SUCCEEDED sau restart (recovery thật)
+[PASS] op#1 (đã lease trước crash=True) status/attempt_count/fence | expected=[SUCCEEDED/2/2] actual=[SUCCEEDED/2/2]
+[PASS] op#1 lease_owner/lease_until/retry_at đã xoá
+[PASS] op#1 replay: 200/SUCCEEDED/cùng correlationId (xử lý đúng một lần)
+[PASS] op#2 (đã lease trước crash=True) status/attempt_count/fence | expected=[SUCCEEDED/2/2] actual=[SUCCEEDED/2/2]
+[PASS] op#2 lease_owner/lease_until/retry_at đã xoá
+[PASS] op#2 replay: 200/SUCCEEDED/cùng correlationId (xử lý đúng một lần)
+[PASS] op#3 (đã lease trước crash=True) status/attempt_count/fence | expected=[SUCCEEDED/2/2] actual=[SUCCEEDED/2/2]
+[PASS] op#3 lease_owner/lease_until/retry_at đã xoá
+[PASS] op#3 replay: 200/SUCCEEDED/cùng correlationId (xử lý đúng một lần)
+[PASS] op#4 (đã lease trước crash=True) status/attempt_count/fence | expected=[SUCCEEDED/2/2] actual=[SUCCEEDED/2/2]
+[PASS] op#4 lease_owner/lease_until/retry_at đã xoá
+[PASS] op#4 replay: 200/SUCCEEDED/cùng correlationId (xử lý đúng một lần)
+[PASS] op#5 (đã lease trước crash=False) status/attempt_count/fence | expected=[SUCCEEDED/1/1] actual=[SUCCEEDED/1/1]
+[PASS] op#5 lease_owner/lease_until/retry_at đã xoá
+[PASS] op#5 replay: 200/SUCCEEDED/cùng correlationId (xử lý đúng một lần)
+[PASS] op#6 (đã lease trước crash=False) status/attempt_count/fence | expected=[SUCCEEDED/1/1] actual=[SUCCEEDED/1/1]
+[PASS] op#6 lease_owner/lease_until/retry_at đã xoá
+[PASS] op#6 replay: 200/SUCCEEDED/cùng correlationId (xử lý đúng một lần)
+[PASS] RC-01 số financial_transaction | expected=[6] actual=[6]
+[PASS] RC-01 account.version tăng đúng số lần cập nhật thành công | expected=[6] actual=[6]
+[PASS] RC-01 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[12100] actual=[12100]
+[PASS] RC-01 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] RC-01 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] RC-01 balance_after của ledger cuối == balance hiện tại | expected=[12100] actual=[12100]
+[PASS] RC-01 không operation nào có >1 ledger | expected=[0] actual=[0]
+[PASS] tổng ledger = 2.100 (không cộng hai lần, không thiếu) | expected=[2100] actual=[2100]
+
+Ghi chú:
+- Session 'rc01' giữ LOCK TABLES service_account WRITE.
+- Trước crash: đã lease=4, chưa lease (chỉ nằm trong queue RAM)=2
+- Đã dọn 4 kết nối MySQL mồ côi của tiến trình bị kill.
+- Instance khởi động lại lúc 23:18:14 (log mới: E:\WINDOW\Project\Telecom-Management-System\Testing-Evidence\_logs\app-20261129231230-after-crash.log)
+- Tất cả 6 operation hoàn tất sau 46s kể từ khi app khởi động lại (4 operation đã lease phải chờ lease/retry 60s thật).

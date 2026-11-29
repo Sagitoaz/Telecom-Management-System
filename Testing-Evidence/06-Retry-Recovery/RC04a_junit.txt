@@ -1,0 +1,10 @@
+Test: RC04a - Fencing: Worker cũ (khác owner, fence cũ) không được cập nhật tiền
+Class: com.telecom.credit.it.CreditLeaseIT
+Method: RC04a_staleWorkerWithOldFenceCannotUpdateMoney
+Status: PASS
+Time: 1.075s
+
+Dòng bằng chứng (EVIDENCE) do test in ra:
+RC04a W1(fence=1) bị từ chối: Worker has lost execution right
+RC04a W2(fence=2) hoàn tất: balance=6000 ledger=1 lease/retry đã xoá
+

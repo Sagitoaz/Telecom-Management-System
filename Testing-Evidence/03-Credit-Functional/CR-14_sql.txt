@@ -1,0 +1,3 @@
+-- [23:13:45.501] (root) SELECT COUNT(*) FROM operation_request WHERE caller_id='it-cr14-29231230'
+0
+

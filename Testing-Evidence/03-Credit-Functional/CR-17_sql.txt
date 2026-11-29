@@ -1,0 +1,8 @@
+-- [23:14:04.115] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cr17 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09020251767','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',0,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+e52df946-ec0f-11f1-81c2-3a43708001fb	e52df945-ec0f-11f1-81c2-3a43708001fb	e52df93f-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:04.731] (root) SELECT DATE_FORMAT(o.received_at,'%Y-%m-%d %H:%i:%s') AS received_at, DATE_FORMAT(o.completed_at,'%Y-%m-%d %H:%i:%s') AS completed_at, TIMESTAMPDIFF(SECOND, o.received_at, o.completed_at) AS recv_to_done_s, DATE_FORMAT(f.eligibility_checked_at,'%Y-%m-%d %H:%i:%s') AS eligibility_checked_at, DATE_FORMAT(f.recorded_at,'%Y-%m-%d %H:%i:%s') AS recorded_at, TIMESTAMPDIFF(SECOND, f.eligibility_checked_at, f.recorded_at) AS elig_to_recorded_s FROM operation_request o JOIN financial_transaction f ON f.operation_request_id=o.id WHERE o.caller_id='it-cr17-29231230' AND o.request_id='CR-17-20261129231230-1'
+received_at	completed_at	recv_to_done_s	eligibility_checked_at	recorded_at	elig_to_recorded_s
+2026-11-29 09:14:04	2026-11-29 16:14:04	25200	2026-11-29 09:14:04	2026-11-29 16:14:04	25200
+

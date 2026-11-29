@@ -1,0 +1,59 @@
+[
+  {
+    "step": "submit",
+    "time": "2026-11-29T23:13:37.3878585+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/d4b5d96d-ec0f-11f1-81c2-3a43708001fb/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-cr07-29231230"
+      },
+      "body": "{\"requestId\":\"CR-07-20261129231230-1\",\"subscriberId\":\"d4eead5d-ec0f-11f1-81c2-3a43708001fb\",\"amountVnd\":500}"
+    },
+    "response": {
+      "status": 202,
+      "elapsedMs": 103,
+      "body": {
+        "requestId": "CR-07-20261129231230-1",
+        "operation": "CREDIT",
+        "correlationId": "fe9d36d2-5c97-4a58-b886-3a9d3d6e2768",
+        "status": "PROCESSING",
+        "code": "CREDIT_ACCEPTED",
+        "message": "Credit operation accepted for processing",
+        "completedAt": null,
+        "financial": null,
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  },
+  {
+    "step": "final-result(replay)",
+    "request": {
+      "method": "POST",
+      "accountId": "d4b5d96d-ec0f-11f1-81c2-3a43708001fb",
+      "body": "{\"requestId\":\"CR-07-20261129231230-1\",\"subscriberId\":\"d4eead5d-ec0f-11f1-81c2-3a43708001fb\",\"amountVnd\":500}",
+      "caller": "it-cr07-29231230"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "requestId": "CR-07-20261129231230-1",
+        "operation": "CREDIT",
+        "correlationId": "fe9d36d2-5c97-4a58-b886-3a9d3d6e2768",
+        "status": "FAILED",
+        "code": "SUBSCRIBER_MISMATCH",
+        "message": "Account does not belong to subscriber",
+        "completedAt": "2026-11-29T16:13:37.4710799Z",
+        "financial": null,
+        "subscription": null,
+        "cancelAcceptedAt": null,
+        "cancelEffectedAt": null,
+        "receiptCheckedAt": null
+      }
+    }
+  }
+]

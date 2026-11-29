@@ -1,0 +1,34 @@
+Test: TX-02 - Rollback toàn bộ Transaction B khi lỗi tại: UPDATE operation_request -> SUCCEEDED (sau UPDATE balance + INSERT ledger)
+Status: PASS
+ElapsedMs: 10171
+
+[PASS] HTTP 202 khi nhận | expected=[202] actual=[202]
+[PASS] Worker ghi log "Money worker failed" cho operation này
+[PASS] sau-lỗi balance không đổi | expected=[5000] actual=[5000]
+[PASS] sau-lỗi account.version không đổi | expected=[0] actual=[0]
+[PASS] sau-lỗi không có financial_transaction mới | expected=[0] actual=[0]
+[PASS] operation vẫn PROCESSING (không partial complete) | expected=[PROCESSING] actual=[PROCESSING]
+[PASS] result_code chưa được ghi (completeOperation đã rollback)
+[PASS] response_payload chưa được ghi | expected=[0] actual=[0]
+[PASS] attempt_count=1 (một lần lease) | expected=[1] actual=[1]
+[PASS] không có lỗi 1205 mới (lỗi 1644 không được retry như lock timeout) | expected=[0] actual=[0]
+[PASS] không có lỗi 1213 mới | expected=[0] actual=[0]
+[PASS] request khác sau lỗi (caller khác để không dính trigger): HTTP 202 Accepted khi nhận operation mới | expected=[202] actual=[202]
+[PASS] request khác sau lỗi (caller khác để không dính trigger): body của 202 là PROCESSING (202 KHÔNG đồng nghĩa SUCCEEDED) | expected=[PROCESSING] actual=[PROCESSING]
+[PASS] request khác sau lỗi (caller khác để không dính trigger): code CREDIT_ACCEPTED | expected=[CREDIT_ACCEPTED] actual=[CREDIT_ACCEPTED]
+[PASS] Worker tiếp tục hoạt động sau khi một operation lỗi | expected=[SUCCEEDED] actual=[SUCCEEDED]
+[PASS] recovery hoàn tất operation sau khi gỡ lỗi
+[PASS] attempt_count=2 | expected=[2] actual=[2]
+[PASS] fence=2 | expected=[2] actual=[2]
+[PASS] lease_owner/lease_until/retry_at đã xoá sau khi hoàn tất
+[PASS] TX-02 số financial_transaction | expected=[1] actual=[1]
+[PASS] TX-02 account.version tăng đúng số lần cập nhật thành công | expected=[1] actual=[1]
+[PASS] TX-02 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[6000] actual=[6000]
+[PASS] TX-02 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] TX-02 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] TX-02 balance_after của ledger cuối == balance hiện tại | expected=[6000] actual=[6000]
+[PASS] TX-02 không operation nào có >1 ledger | expected=[0] actual=[0]
+
+Ghi chú:
+- Tạo trigger test trg_it_tx02 (chỉ trong DB test, điều kiện: NEW.status='SUCCEEDED' AND NEW.caller_id='it-tx02-29231230') để ép Transaction B lỗi tại điểm xác định.
+- MÔ PHỎNG thời gian (SQL): đặt lease_until/retry_at của operation cfb9c02d-ac4e-4ff0-a5c0-24937c963096 về quá khứ.

@@ -1,0 +1,31 @@
+Test: AD-03 - 700 operation khi toàn bộ worker bị chặn (queue RAM 500 bị vượt): không mất operation, xử lý đúng một lần sau khi nhả
+Status: PASS
+ElapsedMs: 109082
+
+[PASS] cả 700 request cuối cùng được nhận với HTTP 202 | expected=[700] actual=[700]
+[PASS] 700 operation ở trạng thái PROCESSING (202 chưa phải SUCCEEDED) | expected=[700] actual=[700]
+[PASS] đúng 4 worker bị chặn (WORKER_COUNT=4) | expected=[4] actual=[4]
+[PASS] đúng 4 operation đã được lease | expected=[4] actual=[4]
+[PASS] cả 700 operation rời PROCESSING (không mất operation nào)
+[PASS] 700 operation SUCCEEDED | expected=[700] actual=[700]
+[PASS] tổng ledger = 7.000 | expected=[7000] actual=[7000]
+[PASS] AD-03 số financial_transaction | expected=[700] actual=[700]
+[PASS] AD-03 account.version tăng đúng số lần cập nhật thành công | expected=[700] actual=[700]
+[PASS] AD-03 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[7000] actual=[7000]
+[PASS] AD-03 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] AD-03 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] AD-03 balance_after của ledger cuối == balance hiện tại | expected=[7000] actual=[7000]
+[PASS] AD-03 không operation nào có >1 ledger | expected=[0] actual=[0]
+[PASS] AD-03 operation đã hoàn tất không còn retry_at/lease_owner/lease_until | expected=[0] actual=[0]
+[PASS] request mới sau khi drain: HTTP 202 Accepted khi nhận operation mới | expected=[202] actual=[202]
+[PASS] request mới sau khi drain: body của 202 là PROCESSING (202 KHÔNG đồng nghĩa SUCCEEDED) | expected=[PROCESSING] actual=[PROCESSING]
+[PASS] request mới sau khi drain: code CREDIT_ACCEPTED | expected=[CREDIT_ACCEPTED] actual=[CREDIT_ACCEPTED]
+[PASS] hệ thống tiếp nhận request trở lại sau khi backlog giảm | expected=[SUCCEEDED] actual=[SUCCEEDED]
+
+Ghi chú:
+- Session 'ad03' giữ LOCK TABLES service_account WRITE.
+- Gửi 700 request mất 19s
+- AD-03 - phản hồi cuối cùng của client: HTTP 202 x700; tổng số lần bị 503 rồi gửi lại cùng requestId/payload: 2068; tối đa 35 lần thử/request.
+- Queue RAM giới hạn 500; 700 - 4 (đang xử lý) = 696 operation chờ => ít nhất 196 operation không thể nằm trong queue RAM.
+- Drain 700 operation sau khi nhả lock mất 87s
+- attempt_count tối đa = 1; số operation phải lease >1 lần = 0

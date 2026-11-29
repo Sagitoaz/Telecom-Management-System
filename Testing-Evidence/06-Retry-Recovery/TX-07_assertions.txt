@@ -1,0 +1,11 @@
+Test: TX-07 - Scheduler (markExhaustedCredits) không được bị chặn bởi một operation đang bị worker giữ row lock
+Status: FAIL
+ElapsedMs: 17016
+
+[FAIL] UPDATE không bị chặn bởi hàng không khớp điều kiện (thực tế 2162 ms; DEF-005)
+[FAIL] scheduler thật không bị lỗi 1205 khi một worker đang giữ lock operation (DEF-005) | expected=[0] actual=[2]
+
+Ghi chú:
+- Session 'tx07' giữ FOR UPDATE trên operation 9f9e4956-ec10-11f1-81c2-3a43708001fb (không khớp điều kiện attempt_count>=8).
+- UPDATE của scheduler chạy trực tiếp: 2162 ms; kết quả: ERROR 1205 (HY000) at line 1: Lock wait timeout exceeded; try restarting transaction
+- Trong 13s quan sát, scheduler thật ghi 2 lần 'Failed to mark exhausted credits' (lock wait timeout).

@@ -109,6 +109,10 @@ public class MoneyService {
         }
 
         // Check request status
+        if (claim.outcome() == ClaimOutcome.REPLAY) {
+            return claim.existingResult();
+        }
+
         if (claim.outcome() == ClaimOutcome.NEW) {
             moneyQueue.offer(claim.operationRequestId());
         }

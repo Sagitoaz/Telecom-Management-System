@@ -1,0 +1,19 @@
+Test: RC05 - attempt_count, Exponential Backoff (60/120/240/480/900s), ngân sách 8 lần và RECOVERY_EXHAUSTED
+Class: com.telecom.credit.it.CreditLeaseIT
+Method: RC05_attemptCountBackoffAndExhaustion
+Status: PASS
+Time: 2.145s
+
+Dòng bằng chứng (EVIDENCE) do test in ra:
+RC05 attempt=1 fence=1 retry_in_s=59 expected~60
+RC05 attempt=2 fence=2 retry_in_s=119 expected~120
+RC05 attempt=3 fence=3 retry_in_s=239 expected~240
+RC05 attempt=4 fence=4 retry_in_s=479 expected~480
+RC05 attempt=5 fence=5 retry_in_s=899 expected~900
+RC05 attempt=6 fence=6 retry_in_s=899 expected~900
+RC05 attempt=7 fence=7 retry_in_s=899 expected~900
+RC05 attempt=8 fence=8 retry_in_s=899 expected~900
+RC05 markExhaustedCredits cập nhật 1 dòng
+RC05 sau exhausted: status=PROCESSING result_code=RECOVERY_EXHAUSTED fence=9 retry_at=null lease_owner=null lease_until=null
+RC05 OBS: status sau RECOVERY_EXHAUSTED = PROCESSING
+

@@ -1,0 +1,52 @@
+== SNAPSHOT ==
+[before] account=fa9d4e3a-ec0f-11f1-81c2-3a43708001fb balance=10000 version=0 status=ACTIVE ledger_count=0 ledger_sum=0
+[khi-còn-bị-chặn-after] account=fa9d4e3a-ec0f-11f1-81c2-3a43708001fb balance=10000 version=0 status=ACTIVE ledger_count=0 ledger_sum=0
+[CC-03-final] account=fa9d4e3a-ec0f-11f1-81c2-3a43708001fb balance=12500 version=1 status=ACTIVE ledger_count=1 ledger_sum=2500
+
+-- [23:14:40.106] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc03 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09970900810','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',10000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+fa9d4e3a-ec0f-11f1-81c2-3a43708001fb	fa9d4e38-ec0f-11f1-81c2-3a43708001fb	fa9d4e31-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:40.239] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='fa9d4e3a-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+10000	0	ACTIVE	0	0
+
+-- [23:14:41.419] (root) SELECT COUNT(*) FROM operation_request WHERE caller_id='it-cc03-29231230' AND request_id='CC-03-20261129231230-1'
+1
+
+-- [23:14:41.564] (root) SELECT id, status, result_code, attempt_count, fence, lease_owner, DATE_FORMAT(lease_until,'%Y-%m-%d %H:%i:%s.%f') lease_until, DATE_FORMAT(retry_at,'%Y-%m-%d %H:%i:%s.%f') retry_at, DATE_FORMAT(completed_at,'%Y-%m-%d %H:%i:%s.%f') completed_at, TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(6), retry_at) AS retry_in_s FROM operation_request WHERE caller_id='it-cc03-29231230' AND operation='CREDIT' AND request_id='CC-03-20261129231230-1'
+id	status	result_code	attempt_count	fence	lease_owner	lease_until	retry_at	completed_at	retry_in_s
+d7b7b0d4-c12c-43ed-9f47-2ed50be96460	PROCESSING	NULL	1	1	b9a6ccdc-dc3d-4212-992a-4629167b1c0d	2026-11-29 16:15:40.657167	2026-11-29 16:15:40.657167	NULL	59
+
+-- [23:14:41.682] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='fa9d4e3a-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+10000	0	ACTIVE	0	0
+
+-- session[cc03] output
+fa9d4e3a-ec0f-11f1-81c2-3a43708001fb
+MARK_1_cc03
+MARK_2_cc03
+
+-- [23:14:42.111] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='fa9d4e3a-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+12500	1	ACTIVE	1	2500
+
+-- [23:14:42.254] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='fa9d4e3a-ec0f-11f1-81c2-3a43708001fb'
+2500
+
+-- [23:14:42.387] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='fa9d4e3a-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:42.519] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='fa9d4e3a-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 10000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:42.637] (root) SELECT COALESCE(MAX(balance_after),10000) FROM financial_transaction WHERE account_id='fa9d4e3a-ec0f-11f1-81c2-3a43708001fb'
+12500
+
+-- [23:14:42.762] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='fa9d4e3a-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:42.878] (root) SELECT COUNT(*) FROM operation_request WHERE status IN ('SUCCEEDED','FAILED') AND (retry_at IS NOT NULL OR lease_owner IS NOT NULL OR lease_until IS NOT NULL) AND caller_id='it-cc03-29231230'
+0
+

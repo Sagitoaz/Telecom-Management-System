@@ -1,0 +1,7 @@
+-- [23:13:36.009] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='4dca7ecb-cf79-4142-ba72-9395540695b8'
+0
+
+-- [23:13:36.126] (root) SELECT id, status, result_code, attempt_count, fence, lease_owner, DATE_FORMAT(lease_until,'%Y-%m-%d %H:%i:%s.%f') lease_until, DATE_FORMAT(retry_at,'%Y-%m-%d %H:%i:%s.%f') retry_at, DATE_FORMAT(completed_at,'%Y-%m-%d %H:%i:%s.%f') completed_at, TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(6), retry_at) AS retry_in_s FROM operation_request WHERE caller_id='it-cr06-29231230' AND operation='CREDIT' AND request_id='CR-06-20261129231230-1'
+id	status	result_code	attempt_count	fence	lease_owner	lease_until	retry_at	completed_at	retry_in_s
+998b1733-e103-46f2-b4fa-e3f0d0ebda48	FAILED	ACCOUNT_NOT_FOUND	1	1	NULL	NULL	NULL	2026-11-29 16:13:35.510964	NULL
+

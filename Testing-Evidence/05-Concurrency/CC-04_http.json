@@ -1,0 +1,365 @@
+{
+  "step": "CC-04 (tóm tắt từng request)",
+  "response": [
+    {
+      "RequestId": "CC-04-20261129231230-ok18",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 218,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 207
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok4",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 204,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 173
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok15",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 215,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 197
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big10",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 129
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok9",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 209,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 93
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm6",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 136
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm4",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 1,
+      "Tries": 2,
+      "Ms": 225
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big3",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 143
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm3",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 1,
+      "Tries": 2,
+      "Ms": 267
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok10",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 210,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 138
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok12",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 212,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 181
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm9",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 173
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm2",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 178
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big7",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 2,
+      "Tries": 3,
+      "Ms": 434
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok2",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 202,
+      "Status": 202,
+      "Count503": 1,
+      "Tries": 2,
+      "Ms": 278
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big2",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 1,
+      "Tries": 2,
+      "Ms": 258
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok13",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 213,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 190
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok3",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 203,
+      "Status": 202,
+      "Count503": 2,
+      "Tries": 3,
+      "Ms": 440
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big9",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 1,
+      "Tries": 2,
+      "Ms": 193
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok19",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 219,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 110
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok8",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 208,
+      "Status": 202,
+      "Count503": 1,
+      "Tries": 2,
+      "Ms": 298
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok6",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 206,
+      "Status": 202,
+      "Count503": 2,
+      "Tries": 3,
+      "Ms": 305
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok17",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 217,
+      "Status": 202,
+      "Count503": 3,
+      "Tries": 4,
+      "Ms": 350
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok14",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 214,
+      "Status": 202,
+      "Count503": 1,
+      "Tries": 2,
+      "Ms": 174
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok11",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 211,
+      "Status": 202,
+      "Count503": 2,
+      "Tries": 3,
+      "Ms": 367
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm1",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 6,
+      "Tries": 7,
+      "Ms": 843
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok7",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 207,
+      "Status": 202,
+      "Count503": 0,
+      "Tries": 1,
+      "Ms": 119
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm10",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 1,
+      "Tries": 2,
+      "Ms": 221
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big1",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 6,
+      "Tries": 7,
+      "Ms": 885
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big8",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 2,
+      "Tries": 3,
+      "Ms": 359
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok20",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 220,
+      "Status": 202,
+      "Count503": 2,
+      "Tries": 3,
+      "Ms": 316
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big6",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 2,
+      "Tries": 3,
+      "Ms": 315
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok5",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 205,
+      "Status": 202,
+      "Count503": 9,
+      "Tries": 10,
+      "Ms": 976
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big4",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 8,
+      "Tries": 9,
+      "Ms": 904
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok1",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 201,
+      "Status": 202,
+      "Count503": 4,
+      "Tries": 5,
+      "Ms": 406
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm5",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 8,
+      "Tries": 9,
+      "Ms": 1073
+    },
+    {
+      "RequestId": "CC-04-20261129231230-ok16",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 216,
+      "Status": 202,
+      "Count503": 3,
+      "Tries": 4,
+      "Ms": 532
+    },
+    {
+      "RequestId": "CC-04-20261129231230-big5",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 10000001,
+      "Status": 202,
+      "Count503": 5,
+      "Tries": 6,
+      "Ms": 607
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm7",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 5,
+      "Tries": 6,
+      "Ms": 798
+    },
+    {
+      "RequestId": "CC-04-20261129231230-mm8",
+      "AccountId": "fc7d992f-ec0f-11f1-81c2-3a43708001fb",
+      "Amount": 300,
+      "Status": 202,
+      "Count503": 3,
+      "Tries": 4,
+      "Ms": 512
+    }
+  ]
+}

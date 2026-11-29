@@ -1,0 +1,9 @@
+Test: CR-11 - Thiếu / rỗng X-Caller-Id phải trả HTTP 400
+Status: FAIL
+ElapsedMs: 716
+
+[FAIL] thiếu header X-Caller-Id => HTTP (DEF-001: thực tế 500) | expected=[400] actual=[500]
+[FAIL] header X-Caller-Id rỗng => HTTP | expected=[400] actual=[500]
+[FAIL] header X-Caller-Id chỉ có khoảng trắng => HTTP | expected=[400] actual=[500]
+[PASS] không tạo operation_request nào | expected=[6096] actual=[6096]
+[FAIL] KHÔNG được trả 5xx cho lỗi do client (DEF-001)

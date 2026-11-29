@@ -1,0 +1,48 @@
+[
+  {
+    "step": "path=not-a-uuid",
+    "time": "2026-11-29T23:13:45.3413265+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts/not-a-uuid/credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-cr14-29231230"
+      },
+      "body": "{\"requestId\":\"r1\",\"subscriberId\":\"00000000-0000-0000-0000-000000000001\",\"amountVnd\":100}"
+    },
+    "response": {
+      "status": 400,
+      "elapsedMs": 12,
+      "body": {
+        "timestamp": "2026-11-29T16:13:45.338Z",
+        "status": 400,
+        "error": "Bad Request",
+        "path": "/api/v1/accounts/not-a-uuid/credits"
+      }
+    }
+  },
+  {
+    "step": "path rỗng",
+    "time": "2026-11-29T23:13:45.3524159+07:00",
+    "request": {
+      "method": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/accounts//credits",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Caller-Id": "it-cr14-29231230"
+      },
+      "body": "{\"requestId\":\"r1\",\"subscriberId\":\"00000000-0000-0000-0000-000000000001\",\"amountVnd\":100}"
+    },
+    "response": {
+      "status": 400,
+      "elapsedMs": 9,
+      "body": {
+        "timestamp": "2026-11-29T16:13:45.349Z",
+        "status": 400,
+        "error": "Bad Request",
+        "path": "/api/v1/accounts//credits"
+      }
+    }
+  }
+]

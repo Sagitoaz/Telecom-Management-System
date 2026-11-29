@@ -1,0 +1,32 @@
+Test: AD-02 - Backpressure: backlog PROCESSING >= 1000 => HTTP 503; không mất operation đã nhận; nhận lại khi backlog giảm
+Status: PASS
+ElapsedMs: 4143
+
+[PASS] D (trước khi seed): HTTP 202 Accepted khi nhận operation mới | expected=[202] actual=[202]
+[PASS] D (trước khi seed): body của 202 là PROCESSING (202 KHÔNG đồng nghĩa SUCCEEDED) | expected=[PROCESSING] actual=[PROCESSING]
+[PASS] D (trước khi seed): code CREDIT_ACCEPTED | expected=[CREDIT_ACCEPTED] actual=[CREDIT_ACCEPTED]
+[PASS] operation D hoàn tất trước khi seed | expected=[SUCCEEDED] actual=[SUCCEEDED]
+[PASS] backlog = 1000 sau khi seed | expected=[1000] actual=[1000]
+[PASS] R1 bị Backpressure HTTP 503 (khác 202) | expected=[503] actual=[503]
+[PASS] R1 không để lại operation_request | expected=[0] actual=[0]
+[PASS] operation D vẫn SUCCEEDED, không bị ảnh hưởng | expected=[SUCCEEDED] actual=[SUCCEEDED]
+[PASS] backlog = 999 sau khi đóng 1 seed | expected=[999] actual=[999]
+[PASS] R1 gửi lại khi backlog=999 (cùng requestId/payload): HTTP 202 Accepted khi nhận operation mới | expected=[202] actual=[202]
+[PASS] R1 gửi lại khi backlog=999 (cùng requestId/payload): body của 202 là PROCESSING (202 KHÔNG đồng nghĩa SUCCEEDED) | expected=[PROCESSING] actual=[PROCESSING]
+[PASS] R1 gửi lại khi backlog=999 (cùng requestId/payload): code CREDIT_ACCEPTED | expected=[CREDIT_ACCEPTED] actual=[CREDIT_ACCEPTED]
+[PASS] R1 gửi lại được xử lý SUCCEEDED (hệ thống tiếp nhận trở lại) | expected=[SUCCEEDED] actual=[SUCCEEDED]
+[PASS] đúng 2 ledger (D và R1), R1 không bị ghi hai lần | expected=[2] actual=[2]
+[PASS] backlog = 1000 trở lại | expected=[1000] actual=[1000]
+[PASS] R2 bị 503 khi backlog = 1000 | expected=[503] actual=[503]
+[PASS] mọi operation seed vẫn PROCESSING nguyên vẹn (không bị xử lý/mất) | expected=[1000] actual=[1000]
+[PASS] backlog về 0 sau khi dọn seed | expected=[0] actual=[0]
+[PASS] R3 sau khi backlog giảm hẳn: HTTP 202 Accepted khi nhận operation mới | expected=[202] actual=[202]
+[PASS] R3 sau khi backlog giảm hẳn: body của 202 là PROCESSING (202 KHÔNG đồng nghĩa SUCCEEDED) | expected=[PROCESSING] actual=[PROCESSING]
+[PASS] R3 sau khi backlog giảm hẳn: code CREDIT_ACCEPTED | expected=[CREDIT_ACCEPTED] actual=[CREDIT_ACCEPTED]
+[PASS] hệ thống nhận request bình thường trở lại | expected=[SUCCEEDED] actual=[SUCCEEDED]
+
+Ghi chú:
+- Backlog hiện có = 0; seed thêm 1000 operation để chạm ngưỡng 1000.
+- Body 503: {"timestamp":"2026-11-29T16:15:38.307Z","status":503,"error":"Service Unavailable","path":"/api/v1/accounts/1ca3cdd3-ec10-11f1-81c2-3a43708001fb/credits"}
+- OBS-03: replay của operation đã SUCCEEDED khi backlog đầy trả HTTP 503 (kỳ vọng thiết kế: replay là đọc lại kết quả đã có).
+- Đã đóng 1000 operation seed (FAILED/TEST_CLOSED) để dọn môi trường.

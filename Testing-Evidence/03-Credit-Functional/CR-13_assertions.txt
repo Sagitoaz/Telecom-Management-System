@@ -1,0 +1,18 @@
+Test: CR-13 - Request body không hợp lệ bị từ chối trước Transaction A
+Status: PASS
+ElapsedMs: 683
+
+[PASS] JSON hỏng | expected=[400] actual=[400]
+[PASS] body rỗng | expected=[400] actual=[400]
+[PASS] mảng thay vì object | expected=[400] actual=[400]
+[PASS] thiếu amountVnd | expected=[400] actual=[400]
+[PASS] amountVnd = null | expected=[400] actual=[400]
+[PASS] amountVnd = "abc" | expected=[400] actual=[400]
+[PASS] amountVnd tràn long | expected=[400] actual=[400]
+[PASS] thiếu requestId | expected=[400] actual=[400]
+[PASS] requestId toàn khoảng trắng | expected=[400] actual=[400]
+[PASS] requestId dài 129 ký tự | expected=[400] actual=[400]
+[PASS] subscriberId = null | expected=[400] actual=[400]
+[PASS] subscriberId không phải UUID | expected=[400] actual=[400]
+[PASS] Content-Type text/plain | expected=[415] actual=[415]
+[PASS] không có operation_request nào được tạo | expected=[0] actual=[0]

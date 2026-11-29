@@ -1,0 +1,9 @@
+Test: RC04b - Fencing: cùng workerId nhưng fence cũ cũng bị từ chối
+Class: com.telecom.credit.it.CreditLeaseIT
+Method: RC04b_sameWorkerIdButOldFenceIsRejected
+Status: PASS
+Time: 0.927s
+
+Dòng bằng chứng (EVIDENCE) do test in ra:
+RC04b WX(fence=1) khi fence hiện tại=2 bị từ chối: Worker has lost execution right
+

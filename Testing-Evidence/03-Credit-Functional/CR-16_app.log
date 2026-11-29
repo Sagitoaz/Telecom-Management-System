@@ -1,0 +1,10 @@
+2026-11-29T23:13:51.078+07:00 ERROR 17276 --- [telecom-management] [pool-2-thread-2] c.t.account.queue.MoneyQueueWorker       : Money worker failed. operationId=6b5108a3-a9c1-4131-83a7-5ef83b96fa5c
+java.lang.IllegalArgumentException: Invalid balance
+	at com.telecom.account.service.MoneyCore.calculateCredit(MoneyCore.java:17) ~[!/:1.0-SNAPSHOT]
+	at com.telecom.account.service.MoneyService.processCreditOnce(MoneyService.java:210) ~[!/:1.0-SNAPSHOT]
+	at com.telecom.account.service.MoneyService.processCreditWithRety(MoneyService.java:333) ~[!/:1.0-SNAPSHOT]
+	at com.telecom.account.service.MoneyService.recoverCredit(MoneyService.java:437) ~[!/:1.0-SNAPSHOT]
+	at com.telecom.operations.service.CreditRecoveryWorker.recover(CreditRecoveryWorker.java:37) ~[!/:1.0-SNAPSHOT]
+	at com.telecom.account.queue.MoneyQueueWorker.consume(MoneyQueueWorker.java:66) ~[!/:1.0-SNAPSHOT]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]

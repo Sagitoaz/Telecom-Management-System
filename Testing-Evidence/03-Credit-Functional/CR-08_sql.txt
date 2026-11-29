@@ -1,0 +1,16 @@
+== SNAPSHOT ==
+[before] account=d5e2b4a4-ec0f-11f1-81c2-3a43708001fb balance=1000 version=0 status=EXPIRED ledger_count=0 ledger_sum=0
+[-after] account=d5e2b4a4-ec0f-11f1-81c2-3a43708001fb balance=1000 version=0 status=EXPIRED ledger_count=0 ledger_sum=0
+
+-- [23:13:38.491] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cr08 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09583365146','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',1000,'EXPIRED',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+d5e2b4a4-ec0f-11f1-81c2-3a43708001fb	d5e2b4a0-ec0f-11f1-81c2-3a43708001fb	d5e2b494-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:13:38.603] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='d5e2b4a4-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+1000	0	EXPIRED	0	0
+
+-- [23:13:39.236] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='d5e2b4a4-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+1000	0	EXPIRED	0	0
+

@@ -1,0 +1,41 @@
+Test: AD-05 - Shutdown graceful (Ctrl+C) khi worker đang bận, restart: Worker Pool dừng/khởi động đúng, operation đang xử lý được recovery đúng một lần
+Status: PASS
+ElapsedMs: 26767
+
+[PASS] submit#1 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#2 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#3 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#4 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#5 HTTP 202 | expected=[202] actual=[202]
+[PASS] submit#6 HTTP 202 | expected=[202] actual=[202]
+[PASS] worker bị chặn
+[PASS] tiến trình thoát graceful trong 60s (không treo vì worker kẹt JDBC)
+[PASS] log có "Money workers shutdown requested" (@PreDestroy chạy)
+[PASS] không còn transaction mở của app đã tắt
+[PASS] sau-shutdown balance không đổi | expected=[0] actual=[0]
+[PASS] sau-shutdown account.version không đổi | expected=[0] actual=[0]
+[PASS] sau-shutdown không có financial_transaction mới | expected=[0] actual=[0]
+[PASS] cả 6 operation vẫn PROCESSING (không mất) | expected=[6] actual=[6]
+[PASS] instance mới khởi động đủ 4 worker | expected=[1] actual=[1]
+[PASS] cả 6 operation hoàn tất sau restart
+[PASS] 6 operation SUCCEEDED | expected=[6] actual=[6]
+[PASS] AD-05 số financial_transaction | expected=[6] actual=[6]
+[PASS] AD-05 account.version tăng đúng số lần cập nhật thành công | expected=[6] actual=[6]
+[PASS] AD-05 balance == initial + tổng ledger (không Lost Update / không cộng hai lần) | expected=[2100] actual=[2100]
+[PASS] AD-05 balance_after = balance_before + amount_vnd cho mọi ledger | expected=[0] actual=[0]
+[PASS] AD-05 chuỗi balance_before/after liên tiếp liền mạch, bắt đầu từ số dư đầu | expected=[0] actual=[0]
+[PASS] AD-05 balance_after của ledger cuối == balance hiện tại | expected=[2100] actual=[2100]
+[PASS] AD-05 không operation nào có >1 ledger | expected=[0] actual=[0]
+[PASS] tổng ledger = 2.100 | expected=[2100] actual=[2100]
+[PASS] AD-05 operation đã hoàn tất không còn retry_at/lease_owner/lease_until | expected=[0] actual=[0]
+
+Ghi chú:
+- Session 'ad05' giữ LOCK TABLES service_account WRITE.
+- Gửi Ctrl+C; tiến trình thoát=True sau 1.3 s.
+- 6 operation đã lease trước shutdown; MÔ PHỎNG hết lease cho chúng (SQL) để recovery chạy ngay.
+- MÔ PHỎNG thời gian (SQL): đặt lease_until/retry_at của operation b2c38ac1-8937-46f4-9991-43d713d79fe2 về quá khứ.
+- MÔ PHỎNG thời gian (SQL): đặt lease_until/retry_at của operation 9329ba16-b45f-4dc3-97fc-ae14ef7b028d về quá khứ.
+- MÔ PHỎNG thời gian (SQL): đặt lease_until/retry_at của operation 5516ab85-7cb0-4f8f-aa26-f9944a7969e9 về quá khứ.
+- MÔ PHỎNG thời gian (SQL): đặt lease_until/retry_at của operation bb250ea9-a826-4330-a8e5-10031c28cbba về quá khứ.
+- MÔ PHỎNG thời gian (SQL): đặt lease_until/retry_at của operation 85d7e4b4-e37e-4853-8bb9-da55cd733c8d về quá khứ.
+- MÔ PHỎNG thời gian (SQL): đặt lease_until/retry_at của operation f62f89b5-eb84-4496-b3c1-e28c68aa057e về quá khứ.

@@ -1,0 +1,14 @@
+Test: RC-07 - Operation hết ngân sách recovery bị scheduler thật đánh dấu RECOVERY_EXHAUSTED và dọn lease/retry
+Status: PASS
+ElapsedMs: 6789
+
+[PASS] scheduler thật đánh dấu RECOVERY_EXHAUSTED
+[PASS] fence tăng thêm 1 (vô hiệu hoá worker cũ) | expected=[9] actual=[9]
+[PASS] attempt_count giữ nguyên 8 | expected=[8] actual=[8]
+[PASS] retry_at/lease_owner/lease_until đã xoá
+[PASS]  balance không đổi | expected=[1000] actual=[1000]
+[PASS]  account.version không đổi | expected=[0] actual=[0]
+[PASS]  không có financial_transaction mới | expected=[0] actual=[0]
+
+Ghi chú:
+- OBS-02: sau RECOVERY_EXHAUSTED operation vẫn status=PROCESSING; replay trả HTTP 202 body.status=PROCESSING (client không bao giờ nhận kết quả cuối).

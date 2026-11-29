@@ -1,0 +1,61 @@
+== SNAPSHOT ==
+[before] account=045d989f-ec10-11f1-81c2-3a43708001fb balance=5000 version=0 status=ACTIVE ledger_count=0 ledger_sum=0
+[sau-lỗi-after] account=045d989f-ec10-11f1-81c2-3a43708001fb balance=5000 version=0 status=ACTIVE ledger_count=0 ledger_sum=0
+[TX-02-final] account=045d989f-ec10-11f1-81c2-3a43708001fb balance=6000 version=1 status=ACTIVE ledger_count=1 ledger_sum=1000
+
+-- [23:14:56.467] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT TX-02 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09023660720','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',5000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+045d989f-ec10-11f1-81c2-3a43708001fb	045d989d-ec10-11f1-81c2-3a43708001fb	045d9893-ec10-11f1-81c2-3a43708001fb
+
+-- [23:14:56.760] (root) DROP TRIGGER IF EXISTS trg_it_tx02; DELIMITER // CREATE TRIGGER trg_it_tx02 BEFORE UPDATE ON operation_request FOR EACH ROW BEGIN IF NEW.status='SUCCEEDED' AND NEW.caller_id='it-tx02-29231230' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='IT forced failure'; END IF; END// DELIMITER ;
+
+
+-- [23:14:56.959] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='045d989f-ec10-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+5000	0	ACTIVE	0	0
+
+-- [23:14:58.359] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='045d989f-ec10-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+5000	0	ACTIVE	0	0
+
+-- [23:14:58.476] (root) SELECT id, status, result_code, attempt_count, fence, lease_owner, DATE_FORMAT(lease_until,'%Y-%m-%d %H:%i:%s.%f') lease_until, DATE_FORMAT(retry_at,'%Y-%m-%d %H:%i:%s.%f') retry_at, DATE_FORMAT(completed_at,'%Y-%m-%d %H:%i:%s.%f') completed_at, TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(6), retry_at) AS retry_in_s FROM operation_request WHERE caller_id='it-tx02-29231230' AND operation='CREDIT' AND request_id='TX-02-20261129231230-1'
+id	status	result_code	attempt_count	fence	lease_owner	lease_until	retry_at	completed_at	retry_in_s
+cfb9c02d-ac4e-4ff0-a5c0-24937c963096	PROCESSING	NULL	1	1	b9a6ccdc-dc3d-4212-992a-4629167b1c0d	2026-11-29 16:15:57.390634	2026-11-29 16:15:57.390634	NULL	58
+
+-- [23:14:58.642] (root) SELECT COUNT(*) FROM operation_request WHERE id='cfb9c02d-ac4e-4ff0-a5c0-24937c963096' AND response_payload IS NOT NULL
+0
+
+-- [23:14:59.382] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT TX-02b 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09919881321','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',0,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+061b86bd-ec10-11f1-81c2-3a43708001fb	061b86bb-ec10-11f1-81c2-3a43708001fb	061b86b2-ec10-11f1-81c2-3a43708001fb
+
+-- [23:15:00.276] (root) DROP TRIGGER IF EXISTS trg_it_tx02
+
+
+-- [23:15:00.541] (root) UPDATE operation_request SET lease_until = UTC_TIMESTAMP(6) - INTERVAL 1 SECOND, retry_at = UTC_TIMESTAMP(6) - INTERVAL 1 SECOND WHERE id='cfb9c02d-ac4e-4ff0-a5c0-24937c963096' AND status='PROCESSING' AND lease_until IS NOT NULL
+
+
+-- [23:15:05.548] (root) SELECT id, status, result_code, attempt_count, fence, lease_owner, DATE_FORMAT(lease_until,'%Y-%m-%d %H:%i:%s.%f') lease_until, DATE_FORMAT(retry_at,'%Y-%m-%d %H:%i:%s.%f') retry_at, DATE_FORMAT(completed_at,'%Y-%m-%d %H:%i:%s.%f') completed_at, TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(6), retry_at) AS retry_in_s FROM operation_request WHERE caller_id='it-tx02-29231230' AND operation='CREDIT' AND request_id='TX-02-20261129231230-1'
+id	status	result_code	attempt_count	fence	lease_owner	lease_until	retry_at	completed_at	retry_in_s
+cfb9c02d-ac4e-4ff0-a5c0-24937c963096	SUCCEEDED	CREDIT_SUCCESS	2	2	NULL	NULL	NULL	2026-11-29 16:15:04.944297	NULL
+
+-- [23:15:05.665] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='045d989f-ec10-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+6000	1	ACTIVE	1	1000
+
+-- [23:15:05.787] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='045d989f-ec10-11f1-81c2-3a43708001fb'
+1000
+
+-- [23:15:05.910] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='045d989f-ec10-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:15:06.032] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='045d989f-ec10-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 5000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:15:06.150] (root) SELECT COALESCE(MAX(balance_after),5000) FROM financial_transaction WHERE account_id='045d989f-ec10-11f1-81c2-3a43708001fb'
+6000
+
+-- [23:15:06.262] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='045d989f-ec10-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+

@@ -1,0 +1,255 @@
+== SNAPSHOT ==
+[CC-02/acc0-final] account=f0490d3b-ec0f-11f1-81c2-3a43708001fb balance=1750 version=5 status=ACTIVE ledger_count=5 ledger_sum=750
+[CC-02/acc1-final] account=f08f4774-ec0f-11f1-81c2-3a43708001fb balance=2755 version=5 status=ACTIVE ledger_count=5 ledger_sum=755
+[CC-02/acc2-final] account=f0e6fd3c-ec0f-11f1-81c2-3a43708001fb balance=3760 version=5 status=ACTIVE ledger_count=5 ledger_sum=760
+[CC-02/acc3-final] account=f14fde24-ec0f-11f1-81c2-3a43708001fb balance=4765 version=5 status=ACTIVE ledger_count=5 ledger_sum=765
+[CC-02/acc4-final] account=f199b166-ec0f-11f1-81c2-3a43708001fb balance=5770 version=5 status=ACTIVE ledger_count=5 ledger_sum=770
+[CC-02/acc5-final] account=f1e9d764-ec0f-11f1-81c2-3a43708001fb balance=6775 version=5 status=ACTIVE ledger_count=5 ledger_sum=775
+[CC-02/acc6-final] account=f23f3340-ec0f-11f1-81c2-3a43708001fb balance=7780 version=5 status=ACTIVE ledger_count=5 ledger_sum=780
+[CC-02/acc7-final] account=f2a5909a-ec0f-11f1-81c2-3a43708001fb balance=8785 version=5 status=ACTIVE ledger_count=5 ledger_sum=785
+[CC-02/acc8-final] account=f2e2c7ba-ec0f-11f1-81c2-3a43708001fb balance=9790 version=5 status=ACTIVE ledger_count=5 ledger_sum=790
+[CC-02/acc9-final] account=f3266bc4-ec0f-11f1-81c2-3a43708001fb balance=10795 version=5 status=ACTIVE ledger_count=5 ledger_sum=795
+
+-- [23:14:22.792] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-1 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09932087953','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',1000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f0490d3b-ec0f-11f1-81c2-3a43708001fb	f0490d38-ec0f-11f1-81c2-3a43708001fb	f0490d2b-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:23.419] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-2 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09943138452','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',2000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f08f4774-ec0f-11f1-81c2-3a43708001fb	f08f4771-ec0f-11f1-81c2-3a43708001fb	f08f476a-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:24.134] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-3 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09264049068','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',3000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f0e6fd3c-ec0f-11f1-81c2-3a43708001fb	f0e6fd39-ec0f-11f1-81c2-3a43708001fb	f0e6fd29-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:24.625] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-4 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09045950802','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',4000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f14fde24-ec0f-11f1-81c2-3a43708001fb	f14fde23-ec0f-11f1-81c2-3a43708001fb	f14fde1d-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:25.136] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-5 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09631259651','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',5000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f199b166-ec0f-11f1-81c2-3a43708001fb	f199b164-ec0f-11f1-81c2-3a43708001fb	f199b15d-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:25.674] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-6 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09181974241','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',6000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f1e9d764-ec0f-11f1-81c2-3a43708001fb	f1e9d761-ec0f-11f1-81c2-3a43708001fb	f1e9d75b-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:26.335] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-7 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09230562000','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',7000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f23f3340-ec0f-11f1-81c2-3a43708001fb	f23f333f-ec0f-11f1-81c2-3a43708001fb	f23f3338-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:26.739] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-8 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09008708673','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',8000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f2a5909a-ec0f-11f1-81c2-3a43708001fb	f2a59098-ec0f-11f1-81c2-3a43708001fb	f2a59091-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:27.185] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-9 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09387477723','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',9000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f2e2c7ba-ec0f-11f1-81c2-3a43708001fb	f2e2c7b8-ec0f-11f1-81c2-3a43708001fb	f2e2c7b1-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:27.583] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cc02-10 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09771987402','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',10000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+f3266bc4-ec0f-11f1-81c2-3a43708001fb	f3266bc2-ec0f-11f1-81c2-3a43708001fb	f3266bbc-ec0f-11f1-81c2-3a43708001fb
+
+-- [23:14:31.774] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f0490d3b-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+1750	5	ACTIVE	5	750
+
+-- [23:14:31.895] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f0490d3b-ec0f-11f1-81c2-3a43708001fb'
+750
+
+-- [23:14:32.011] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f0490d3b-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:32.132] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f0490d3b-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 1000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:32.249] (root) SELECT COALESCE(MAX(balance_after),1000) FROM financial_transaction WHERE account_id='f0490d3b-ec0f-11f1-81c2-3a43708001fb'
+1750
+
+-- [23:14:32.361] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f0490d3b-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:32.478] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f08f4774-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+2755	5	ACTIVE	5	755
+
+-- [23:14:32.695] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f08f4774-ec0f-11f1-81c2-3a43708001fb'
+755
+
+-- [23:14:32.862] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f08f4774-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:32.993] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f08f4774-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 2000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:33.127] (root) SELECT COALESCE(MAX(balance_after),2000) FROM financial_transaction WHERE account_id='f08f4774-ec0f-11f1-81c2-3a43708001fb'
+2755
+
+-- [23:14:33.262] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f08f4774-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:33.386] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f0e6fd3c-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+3760	5	ACTIVE	5	760
+
+-- [23:14:33.516] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f0e6fd3c-ec0f-11f1-81c2-3a43708001fb'
+760
+
+-- [23:14:33.628] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f0e6fd3c-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:33.744] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f0e6fd3c-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 3000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:33.864] (root) SELECT COALESCE(MAX(balance_after),3000) FROM financial_transaction WHERE account_id='f0e6fd3c-ec0f-11f1-81c2-3a43708001fb'
+3760
+
+-- [23:14:33.977] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f0e6fd3c-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:34.091] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f14fde24-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+4765	5	ACTIVE	5	765
+
+-- [23:14:34.229] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f14fde24-ec0f-11f1-81c2-3a43708001fb'
+765
+
+-- [23:14:34.344] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f14fde24-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:34.458] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f14fde24-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 4000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:34.574] (root) SELECT COALESCE(MAX(balance_after),4000) FROM financial_transaction WHERE account_id='f14fde24-ec0f-11f1-81c2-3a43708001fb'
+4765
+
+-- [23:14:34.685] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f14fde24-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:34.830] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f199b166-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+5770	5	ACTIVE	5	770
+
+-- [23:14:35.016] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f199b166-ec0f-11f1-81c2-3a43708001fb'
+770
+
+-- [23:14:35.198] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f199b166-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:35.385] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f199b166-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 5000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:35.649] (root) SELECT COALESCE(MAX(balance_after),5000) FROM financial_transaction WHERE account_id='f199b166-ec0f-11f1-81c2-3a43708001fb'
+5770
+
+-- [23:14:35.811] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f199b166-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:35.964] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f1e9d764-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+6775	5	ACTIVE	5	775
+
+-- [23:14:36.085] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f1e9d764-ec0f-11f1-81c2-3a43708001fb'
+775
+
+-- [23:14:36.195] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f1e9d764-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:36.311] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f1e9d764-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 6000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:36.464] (root) SELECT COALESCE(MAX(balance_after),6000) FROM financial_transaction WHERE account_id='f1e9d764-ec0f-11f1-81c2-3a43708001fb'
+6775
+
+-- [23:14:36.611] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f1e9d764-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:36.726] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f23f3340-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+7780	5	ACTIVE	5	780
+
+-- [23:14:36.849] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f23f3340-ec0f-11f1-81c2-3a43708001fb'
+780
+
+-- [23:14:36.958] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f23f3340-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:37.076] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f23f3340-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 7000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:37.197] (root) SELECT COALESCE(MAX(balance_after),7000) FROM financial_transaction WHERE account_id='f23f3340-ec0f-11f1-81c2-3a43708001fb'
+7780
+
+-- [23:14:37.310] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f23f3340-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:37.484] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f2a5909a-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+8785	5	ACTIVE	5	785
+
+-- [23:14:37.625] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f2a5909a-ec0f-11f1-81c2-3a43708001fb'
+785
+
+-- [23:14:37.755] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f2a5909a-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:37.887] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f2a5909a-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 8000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:38.029] (root) SELECT COALESCE(MAX(balance_after),8000) FROM financial_transaction WHERE account_id='f2a5909a-ec0f-11f1-81c2-3a43708001fb'
+8785
+
+-- [23:14:38.143] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f2a5909a-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:38.337] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f2e2c7ba-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+9790	5	ACTIVE	5	790
+
+-- [23:14:38.450] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f2e2c7ba-ec0f-11f1-81c2-3a43708001fb'
+790
+
+-- [23:14:38.557] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f2e2c7ba-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:38.674] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f2e2c7ba-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 9000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:38.789] (root) SELECT COALESCE(MAX(balance_after),9000) FROM financial_transaction WHERE account_id='f2e2c7ba-ec0f-11f1-81c2-3a43708001fb'
+9790
+
+-- [23:14:38.900] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f2e2c7ba-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:39.010] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='f3266bc4-ec0f-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+10795	5	ACTIVE	5	795
+
+-- [23:14:39.120] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='f3266bc4-ec0f-11f1-81c2-3a43708001fb'
+795
+
+-- [23:14:39.233] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='f3266bc4-ec0f-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:14:39.341] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='f3266bc4-ec0f-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 10000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:14:39.453] (root) SELECT COALESCE(MAX(balance_after),10000) FROM financial_transaction WHERE account_id='f3266bc4-ec0f-11f1-81c2-3a43708001fb'
+10795
+
+-- [23:14:39.565] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='f3266bc4-ec0f-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+
+-- [23:14:39.697] (root) SELECT COUNT(*) FROM operation_request WHERE caller_id='it-cc02-29231230' AND status='SUCCEEDED'
+50
+

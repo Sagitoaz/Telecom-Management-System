@@ -1,0 +1,23 @@
+{
+  "step": "amount=-1000",
+  "time": "2026-11-29T23:13:31.6783210+07:00",
+  "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:18080/api/v1/accounts/d1b58c6a-ec0f-11f1-81c2-3a43708001fb/credits",
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Caller-Id": "it-cr03-29231230"
+    },
+    "body": "{\"requestId\":\"CR-03-20261129231230-1\",\"subscriberId\":\"d1b58c68-ec0f-11f1-81c2-3a43708001fb\",\"amountVnd\":-1000}"
+  },
+  "response": {
+    "status": 400,
+    "elapsedMs": 21,
+    "body": {
+      "timestamp": "2026-11-29T16:13:31.671Z",
+      "status": 400,
+      "error": "Bad Request",
+      "path": "/api/v1/accounts/d1b58c6a-ec0f-11f1-81c2-3a43708001fb/credits"
+    }
+  }
+}

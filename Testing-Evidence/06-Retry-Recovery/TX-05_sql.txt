@@ -1,0 +1,144 @@
+== SNAPSHOT ==
+[TX-05-final] account=1746f2f3-ec10-11f1-81c2-3a43708001fb balance=2000 version=1 status=ACTIVE ledger_count=1 ledger_sum=1000
+
+-- [23:15:27.840] (root) CREATE TABLE IF NOT EXISTS it_deadlock_scratch (id INT PRIMARY KEY, v INT NOT NULL DEFAULT 0); INSERT IGNORE INTO it_deadlock_scratch (id) WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM s WHERE n<40) SELECT n FROM s;
+
+
+-- [23:15:28.194] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT tx05 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09159588039','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',1000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
+account_id	subscriber_id	customer_id
+1746f2f3-ec10-11f1-81c2-3a43708001fb	1746f2f1-ec10-11f1-81c2-3a43708001fb	1746f2e5-ec10-11f1-81c2-3a43708001fb
+
+-- session[tx05] toàn bộ output
+1746f2f3-ec10-11f1-81c2-3a43708001fb
+MARK_1_tx05
+3312e4ba-7f58-49ca-a725-f698bab92168
+MARK_2_tx05
+MARK_3_tx05
+
+-- SHOW ENGINE INNODB STATUS (đoạn LATEST DETECTED DEADLOCK)
+LATEST DETECTED DEADLOCK
+------------------------
+2026-11-29 16:15:28 138244072252992
+*** (1) TRANSACTION:
+TRANSACTION 26178, ACTIVE 0 sec starting index read
+mysql tables in use 1, locked 1
+LOCK WAIT 4 lock struct(s), heap size 1128, 2 row lock(s)
+MySQL thread id 7852, OS thread handle 138243394664000, query id 114308 172.18.0.1 telecom statistics
+SELECT * FROM service_account
+WHERE id = '1746f2f3-ec10-11f1-81c2-3a43708001fb'
+FOR UPDATE
+
+*** (1) HOLDS THE LOCK(S):
+RECORD LOCKS space id 22 page no 395 n bits 96 index PRIMARY of table `telecom_credit_it`.`operation_request` trx id 26178 lock_mode X locks rec but not gap
+Record lock, heap no 26 PHYSICAL RECORD: n_fields 21; compact format; info bits 0
+ 0: len 30; hex 33333132653462612d376635382d343963612d613732352d663639386261; asc 3312e4ba-7f58-49ca-a725-f698ba; (total 36 bytes);
+ 1: len 6; hex 000000006640; asc     f@;;
+ 2: len 7; hex 010000019307b3; asc        ;;
+ 3: len 16; hex 69742d747830352d3239323331323330; asc it-tx05-29231230;;
+ 4: len 22; hex 54582d30352d32303236313132393233313233302d31; asc TX-05-20261129231230-1;;
+ 5: len 6; hex 435245444954; asc CREDIT;;
+ 6: len 30; hex 376534626161393837643566343337636332656666396564396632313536; asc 7e4baa987d5f437cc2eff9ed9f2156; (total 64 bytes);
+ 7: len 30; hex 000300810019000900220009002b000c000c370005e8030c5c006163636f; asc          "   +    7     \\ acco; (total 130 bytes);
+ 8: len 10; hex 50524f43455353494e47; asc PROCESSING;;
+ 9: len 8; hex 99bb7a93dc06f386; asc   z     ;;
+ 10: SQL NULL;
+ 11: SQL NULL;
+ 12: SQL NULL;
+ 13: SQL NULL;
+ 14: SQL NULL;
+ 15: SQL NULL;
+ 16: len 30; hex 62396136636364632d646333642d343231322d393932612d343632393136; asc b9a6ccdc-dc3d-4212-992a-462916; (total 36 bytes);
+ 17: len 8; hex 99bb7b041c07d334; asc   {    4;;
+ 18: len 8; hex 99bb7b041c07d334; asc   {    4;;
+ 19: len 8; hex 8000000000000001; asc         ;;
+ 20: len 4; hex 80000001; asc     ;;
+
+
+*** (1) WAITING FOR THIS LOCK TO BE GRANTED:
+RECORD LOCKS space id 19 page no 7 n bits 200 index PRIMARY of table `telecom_credit_it`.`service_account` trx id 26178 lock_mode X locks rec but not gap waiting
+Record lock, heap no 67 PHYSICAL RECORD: n_fields 10; compact format; info bits 0
+ 0: len 30; hex 31373436663266332d656331302d313166312d383163322d336134333730; asc 1746f2f3-ec10-11f1-81c2-3a4370; (total 36 bytes);
+ 1: len 6; hex 00000000663d; asc     f=;;
+ 2: len 7; hex 82000000b50110; asc        ;;
+ 3: len 30; hex 31373436663266312d656331302d313166312d383163322d336134333730; asc 1746f2f1-ec10-11f1-81c2-3a4370; (total 36 bytes);
+ 4: len 4; hex 4d41494e; asc MAIN;;
+ 5: len 8; hex 80000000000003e8; asc         ;;
+ 6: SQL NULL;
+ 7: len 6; hex 414354495645; asc ACTIVE;;
+ 8: len 8; hex 8000000000000000; asc         ;;
+ 9: len 8; hex 99bb7b03db0e4563; asc   {   Ec;;
+
+
+*** (2) TRANSACTION:
+TRANSACTION 26174, ACTIVE 0 sec starting index read
+mysql tables in use 1, locked 1
+LOCK WAIT 6 lock struct(s), heap size 1128, 42 row lock(s), undo log entries 40
+MySQL thread id 8235, OS thread handle 138243392550464, query id 114312 localhost root statistics
+SELECT id FROM operation_request WHERE id='3312e4ba-7f58-49ca-a725-f698bab92168' FOR UPDATE
+
+*** (2) HOLDS THE LOCK(S):
+RECORD LOCKS space id 19 page no 7 n bits 200 index PRIMARY of table `telecom_credit_it`.`service_account` trx id 26174 lock_mode X locks rec but not gap
+Record lock, heap no 67 PHYSICAL RECORD: n_fields 10; compact format; info bits 0
+ 0: len 30; hex 31373436663266332d656331302d313166312d383163322d336134333730; asc 1746f2f3-ec10-11f1-81c2-3a4370; (total 36 bytes);
+ 1: len 6; hex 00000000663d; asc     f=;;
+ 2: len 7; hex 82000000b50110; asc        ;;
+ 3: len 30; hex 31373436663266312d656331302d313166312d383163322d336134333730; asc 1746f2f1-ec10-11f1-81c2-3a4370; (total 36 bytes);
+ 4: len 4; hex 4d41494e; asc MAIN;;
+ 5: len 8; hex 80000000000003e8; asc         ;;
+ 6: SQL NULL;
+ 7: len 6; hex 414354495645; asc ACTIVE;;
+ 8: len 8; hex 8000000000000000; asc         ;;
+ 9: len 8; hex 99bb7b03db0e4563; asc   {   Ec;;
+
+
+*** (2) WAITING FOR THIS LOCK TO BE GRANTED:
+RECORD LOCKS space id 22 page no 395 n bits 96 index PRIMARY of table `telecom_credit_it`.`operation_request` trx id 26174 lock_mode X locks rec but not gap waiting
+Record lock, heap no 26 PHYSICAL RECORD: n_fields 21; compact format; info bits 0
+ 0: len 30; hex 33333132653462612d376635382d343963612d613732352d663639386261; asc 3312e4ba-7f58-49ca-a725-f698ba; (total 36 bytes);
+ 1: len 6; hex 000000006640; asc     f@;;
+ 2: len 7; hex 010000019307b3; asc        ;;
+ 3: len 16; hex 69742d747830352d3239323331323330; asc it-tx05-29231230;;
+ 4: len 22; hex 54582d30352d32303236313132393233313233302d31; asc TX-05-20261129231230-1;;
+ 5: len 6; hex 435245444954; asc CREDIT;;
+ 6: len 30; hex 376534626161393837643566343337636332656666396564396632313536; asc 7e4baa987d5f437cc2eff9ed9f2156; (total 64 bytes);
+ 7: len 30; hex 000300810019000900220009002b000c000c370005e8030c5c006163636f; asc          "   +    7     \\ acco; (total 130 bytes);
+ 8: len 10; hex 50524f43455353494e47; asc PROCESSING;;
+ 9: len 8; hex 99bb7a93dc06f386; asc   z     ;;
+ 10: SQL NULL;
+ 11: SQL NULL;
+ 12: SQL NULL;
+ 13: SQL NULL;
+ 14: SQL NULL;
+ 15: SQL NULL;
+ 16: len 30; hex 62396136636364632d646333642d343231322d393932612d343632393136; asc b9a6ccdc-dc3d-4212-992a-462916; (total 36 bytes);
+ 17: len 8; hex 99bb7b041c07d334; asc   {    4;;
+ 18: len 8; hex 99bb7b041c07d334; asc   {    4;;
+ 19: len 8; hex 8000000000000001; asc         ;;
+ 20: len 4; hex 80000001; asc     ;;
+
+*** WE ROLL BACK TRANSACTION (1)
+
+-- [23:15:29.328] (root) SELECT id, status, result_code, attempt_count, fence, lease_owner, DATE_FORMAT(lease_until,'%Y-%m-%d %H:%i:%s.%f') lease_until, DATE_FORMAT(retry_at,'%Y-%m-%d %H:%i:%s.%f') retry_at, DATE_FORMAT(completed_at,'%Y-%m-%d %H:%i:%s.%f') completed_at, TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(6), retry_at) AS retry_in_s FROM operation_request WHERE caller_id='it-tx05-29231230' AND operation='CREDIT' AND request_id='TX-05-20261129231230-1'
+id	status	result_code	attempt_count	fence	lease_owner	lease_until	retry_at	completed_at	retry_in_s
+3312e4ba-7f58-49ca-a725-f698bab92168	SUCCEEDED	CREDIT_SUCCESS	1	1	NULL	NULL	NULL	2026-11-29 16:15:28.866873	NULL
+
+-- [23:15:29.441] (root) SELECT a.balance_vnd, a.version, a.status, (SELECT COUNT(*) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_count, (SELECT COALESCE(SUM(f.amount_vnd),0) FROM financial_transaction f WHERE f.account_id=a.id) AS ledger_sum FROM service_account a WHERE a.id='1746f2f3-ec10-11f1-81c2-3a43708001fb'
+balance_vnd	version	status	ledger_count	ledger_sum
+2000	1	ACTIVE	1	1000
+
+-- [23:15:29.556] (root) SELECT COALESCE(SUM(amount_vnd),0) FROM financial_transaction WHERE account_id='1746f2f3-ec10-11f1-81c2-3a43708001fb'
+1000
+
+-- [23:15:29.668] (root) SELECT COUNT(*) FROM financial_transaction WHERE account_id='1746f2f3-ec10-11f1-81c2-3a43708001fb' AND balance_after <> balance_before + amount_vnd
+0
+
+-- [23:15:29.780] (root) SELECT COUNT(*) AS broken FROM ( SELECT balance_before, LAG(balance_after) OVER (ORDER BY balance_before, id) AS prev_after, ROW_NUMBER() OVER (ORDER BY balance_before, id) AS rn FROM financial_transaction WHERE account_id='1746f2f3-ec10-11f1-81c2-3a43708001fb') t WHERE (rn = 1 AND balance_before <> 1000) OR (rn > 1 AND balance_before <> prev_after)
+broken
+0
+
+-- [23:15:29.899] (root) SELECT COALESCE(MAX(balance_after),1000) FROM financial_transaction WHERE account_id='1746f2f3-ec10-11f1-81c2-3a43708001fb'
+2000
+
+-- [23:15:30.010] (root) SELECT COUNT(*) FROM (SELECT operation_request_id FROM financial_transaction WHERE account_id='1746f2f3-ec10-11f1-81c2-3a43708001fb' GROUP BY operation_request_id HAVING COUNT(*) > 1) d
+0
+

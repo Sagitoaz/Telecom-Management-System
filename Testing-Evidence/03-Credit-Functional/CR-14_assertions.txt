@@ -1,0 +1,7 @@
+Test: CR-14 - accountId trên đường dẫn không phải UUID => HTTP 400
+Status: PASS
+ElapsedMs: 175
+
+[PASS] accountId không phải UUID | expected=[400] actual=[400]
+[PASS] accountId rỗng trả 4xx (thực tế 400)
+[PASS] không có operation_request | expected=[0] actual=[0]
