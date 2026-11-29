@@ -6,12 +6,14 @@ import com.telecom.account.entity.ServiceAccount;
 import com.telecom.account.model.CreditRecoveryPayload;
 import com.telecom.account.model.TxnDirection;
 import com.telecom.account.model.TxnSourceType;
+import com.telecom.account.queue.MoneyQueue;
 import com.telecom.account.repository.FinancialTransactionDAO;
 import com.telecom.account.repository.ServiceAccountDAO;
 import com.telecom.operations.dto.OperationResult;
 import com.telecom.operations.entity.OperationRequest;
 import com.telecom.operations.model.*;
 import com.telecom.operations.repository.OperationRequestDAO;
+import com.telecom.operations.service.ClaimAdmissionControl;
 import com.telecom.operations.service.OperationClaimService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -30,29 +32,42 @@ import java.util.UUID;
 @Service
 public class MoneyService {
 
+    private static final int MAX_CREDIT_BACKLOG = 1000;
+
     private final ServiceAccountDAO accountDAO;
-    private final MoneyCore moneyCore;
-    private final DataSource dataSource;
     private final FinancialTransactionDAO financialTxnDAO;
     private final OperationRequestDAO operationRequestDAO;
+
+    private final MoneyCore moneyCore;
+    private final DataSource dataSource;
     private final OperationClaimService operationClaimService;
+    private final ClaimAdmissionControl claimAdmissionControl;
+    private final MoneyQueue moneyQueue;
+
     private final ObjectMapper mapper;
 
     public MoneyService(
             ServiceAccountDAO accountDAO,
-            MoneyCore moneyCore,
-            DataSource dataSource,
             FinancialTransactionDAO financialTxnDAO,
             OperationRequestDAO operationRequestDAO,
+            MoneyCore moneyCore,
+            DataSource dataSource,
             OperationClaimService operationClaimService,
+            ClaimAdmissionControl claimAdmissionControl,
+            MoneyQueue moneyQueue,
             ObjectMapper mapper
         ) {
         this.accountDAO = accountDAO;
-        this.moneyCore = moneyCore;
-        this.dataSource = dataSource;
         this.financialTxnDAO = financialTxnDAO;
         this.operationRequestDAO = operationRequestDAO;
+
+        this.moneyCore = moneyCore;
+        this.dataSource = dataSource;
+
         this.operationClaimService = operationClaimService;
+        this.claimAdmissionControl = claimAdmissionControl;
+        this.moneyQueue = moneyQueue;
+
         this.mapper = mapper;
     }
 
@@ -74,22 +89,43 @@ public class MoneyService {
                 "amountVnd", request.amountVnd()
         );
 
-        Claim claim = operationClaimService.claim(key, payload);
+        if (!claimAdmissionControl.tryAcquire()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "System is busy, please retry later");
+        }
+
+        Claim claim;
+
+        try {
+            try (Connection connection = dataSource.getConnection()) {
+                if (operationRequestDAO.isCreditBacklogFull(connection, MAX_CREDIT_BACKLOG)) {
+                    throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Credit backlog is full, please retry later");
+                }
+            }
+
+            claim = operationClaimService.claim(key, payload);
+
+        } finally {
+            claimAdmissionControl.release();
+        }
 
         // Check request status
-        if (claim.outcome() == ClaimOutcome.REPLAY) {
-            return claim.existingResult();
-        }
-        if (claim.outcome() == ClaimOutcome.PROCESSING) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Operation is still processing");
+        if (claim.outcome() == ClaimOutcome.NEW) {
+            moneyQueue.offer(claim.operationRequestId());
         }
 
-        return processCreditWithRety(
-                claim.operationRequestId(),
-                accountId,
-                request,
+        return new OperationResult(
+                request.requestId(),
+                OperationName.CREDIT,
+                claim.operationRequestId().toString(),
+                OperationStatus.PROCESSING,
+                "CREDIT_ACCEPTED",
+                "Credit operation accepted for processing",
                 null,
-                0L
+                null,
+                null,
+                null,
+                null,
+                null
         );
     }
 
@@ -367,39 +403,39 @@ public class MoneyService {
                     connection,
                     operationId
             );
-
-            if (data == null) {
-                return;
-            }
-
-            CreditRecoveryPayload payload = mapper.readValue(
-                    data.canonicalPayload(),
-                    CreditRecoveryPayload.class
-            );
-
-            if (payload == null
-                    || payload.accountId() == null
-                    || payload.subscriberId() == null
-                    || payload.amountVnd() == null
-                    || data.requestId() == null
-                    || data.requestId().isBlank()
-            ) {
-                throw new IllegalStateException("Invalid credit recovery data");
-            }
-
-            CreditRequest request = new CreditRequest(
-                    data.requestId(),
-                    payload.subscriberId(),
-                    payload.amountVnd()
-            );
-
-            processCreditWithRety(
-                    operationId,
-                    payload.accountId(),
-                    request,
-                    workerId,
-                    fence
-            );
         }
+
+        if (data == null) {
+            return;
+        }
+
+        CreditRecoveryPayload payload = mapper.readValue(
+                data.canonicalPayload(),
+                CreditRecoveryPayload.class
+        );
+
+        if (payload == null
+                || payload.accountId() == null
+                || payload.subscriberId() == null
+                || payload.amountVnd() == null
+                || data.requestId() == null
+                || data.requestId().isBlank()
+        ) {
+            throw new IllegalStateException("Invalid credit recovery data");
+        }
+
+        CreditRequest request = new CreditRequest(
+                data.requestId(),
+                payload.subscriberId(),
+                payload.amountVnd()
+        );
+
+        processCreditWithRety(
+                operationId,
+                payload.accountId(),
+                request,
+                workerId,
+                fence
+        );
     }
 }

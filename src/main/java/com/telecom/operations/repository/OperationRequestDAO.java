@@ -20,6 +20,8 @@ import java.util.UUID;
 @Repository
 public class OperationRequestDAO {
 
+    private static final int MAX_RECOVERY_ATTEMPTS = 8;
+
     private final ObjectMapper mapper;
 
     public OperationRequestDAO(ObjectMapper mapper) {
@@ -80,7 +82,7 @@ public class OperationRequestDAO {
                 retry_at,
                 fence,
                 attempt_count
-            ) VALUES (?,?,?,?,?,CAST(? AS JSON),?,?,DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 60 SECOND),0,0)
+            ) VALUES (?,?,?,?,?,CAST(? AS JSON),?,?,UTC_TIMESTAMP(6),0,0)
             """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -196,6 +198,7 @@ public class OperationRequestDAO {
                 WHERE status = "PROCESSING"
                     AND operation = "CREDIT"
                     AND retry_at <= UTC_TIMESTAMP(6)
+                    AND attempt_count < ?
                     AND (
                         lease_until IS NULL
                         OR lease_until <= UTC_TIMESTAMP(6)
@@ -207,7 +210,8 @@ public class OperationRequestDAO {
         List<UUID> operationIds = new ArrayList<>();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, limit);
+            ps.setInt(1, MAX_RECOVERY_ATTEMPTS);
+            ps.setInt(2, limit);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -228,22 +232,33 @@ public class OperationRequestDAO {
                 UPDATE operation_request
                 SET lease_owner = ?,
                     lease_until = DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 60 SECOND),
-                    retry_at = DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 60 SECOND),
+                    retry_at = TIMESTAMPADD(
+                        SECOND,
+                        CASE
+                            WHEN attempt_count = 0 THEN 60
+                            WHEN attempt_count = 1 THEN 120
+                            WHEN attempt_count = 2 THEN 240
+                            WHEN attempt_count = 3 THEN 480
+                            ELSE 900 END,
+                            UTC_TIMESTAMP(6)
+                        ),
                     attempt_count = attempt_count + 1,
                     fence = fence + 1
                 WHERE id = ?
                 AND operation = "CREDIT"
-                    AND status = "PROCESSING"
-                    AND retry_at <= UTC_TIMESTAMP(6)
-                    AND (
-                        lease_until IS NULL
-                        OR lease_until <= UTC_TIMESTAMP(6)
-                    )
-               \s""";
+                AND status = "PROCESSING"
+                AND retry_at <= UTC_TIMESTAMP(6)
+                AND attempt_count < ?
+                AND (
+                    lease_until IS NULL
+                    OR lease_until <= UTC_TIMESTAMP(6)
+                )
+               """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, workerId);
             ps.setString(2, operationId.toString());
+            ps.setInt(3, MAX_RECOVERY_ATTEMPTS);
 
             if (ps.executeUpdate() != 1) {
                 return null;
@@ -330,4 +345,72 @@ public class OperationRequestDAO {
             }
         }
     }
+
+    public int markExhaustedCredits(
+            Connection connection,
+            int limit
+    ) throws SQLException {
+
+        String sql = """
+            UPDATE operation_request
+            SET result_code = 'RECOVERY_EXHAUSTED',
+                retry_at = NULL,
+                lease_owner = NULL,
+                lease_until = NULL,
+                fence = fence + 1
+            WHERE status = 'PROCESSING'
+                AND operation = 'CREDIT'
+                AND attempt_count >= ?
+                AND retry_at <= UTC_TIMESTAMP(6)
+                AND (
+                    lease_until IS NULL
+                    OR lease_until <= UTC_TIMESTAMP(6)
+                )
+            ORDER BY retry_at, id
+            LIMIT ?
+            """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, MAX_RECOVERY_ATTEMPTS);
+            ps.setInt(2, limit);
+
+            return ps.executeUpdate();
+        }
+    }
+
+
+    public boolean isCreditBacklogFull(
+            Connection connection,
+            int limit
+    ) throws SQLException {
+
+        String sql = """
+                SELECT COUNT(*)
+                FROM (
+                    SELECT id
+                    FROM operation_request
+                    WHERE operation = 'CREDIT'
+                      AND status = 'PROCESSING'
+                      AND retry_at IS NOT NULL
+                    LIMIT ?
+                ) AS pending
+                """;
+
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, limit);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (!rs.next()) {
+                    throw new SQLException("Cannot check credit backlog");
+                }
+
+                return rs.getLong(1) >= limit;
+            }
+        }
+    }
+
+
 }

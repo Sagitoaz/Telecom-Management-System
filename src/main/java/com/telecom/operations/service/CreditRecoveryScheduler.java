@@ -1,5 +1,6 @@
 package com.telecom.operations.service;
 
+import com.telecom.account.queue.MoneyQueue;
 import com.telecom.operations.repository.OperationRequestDAO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,20 +21,22 @@ public class CreditRecoveryScheduler {
 
     private final DataSource dataSource;
     private final OperationRequestDAO operationRequestDAO;
-    private final CreditRecoveryWorker recoveryWorker;
+    private final MoneyQueue moneyQueue;
 
     public CreditRecoveryScheduler(
             DataSource dataSource,
             OperationRequestDAO operationRequestDAO,
-            CreditRecoveryWorker recoveryWorker
+            MoneyQueue moneyQueue
     ) {
         this.dataSource = dataSource;
         this.operationRequestDAO = operationRequestDAO;
-        this.recoveryWorker = recoveryWorker;
+        this.moneyQueue = moneyQueue;
     }
 
     @Scheduled(fixedDelay = 5000)
     public void recoverCredit() {
+        handleExhaustedCredits();
+
         List<UUID> operationIds;
 
         try (Connection connection = dataSource.getConnection()) {
@@ -49,11 +52,45 @@ public class CreditRecoveryScheduler {
         }
 
         for (UUID operationId : operationIds) {
-            try {
-                recoveryWorker.recover(operationId);
-            } catch (SQLException | RuntimeException e) {
-                log.error("Failed to recover credit for operationId: {}", operationId, e);
+            boolean accepted = moneyQueue.offer(operationId);
+
+            if (!accepted) {
+                log.warn("Money queue is full");
+                break;
             }
         }
     }
+
+    private void handleExhaustedCredits() {
+
+        try (Connection connection = dataSource.getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                int rows = operationRequestDAO.markExhaustedCredits(connection, BATCH_SIZE);
+
+                connection.commit();
+
+                if (rows > 0) {
+                    log.error("{} credit operations require manual review", rows);
+                }
+
+            } catch (SQLException | RuntimeException e) {
+
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    e.addSuppressed(rollbackError);
+                }
+
+                throw e;
+            }
+
+        } catch (SQLException | RuntimeException e) {
+            log.error("Failed to mark exhausted credits", e);
+        }
+    }
+
 }
