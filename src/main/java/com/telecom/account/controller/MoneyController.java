@@ -3,7 +3,6 @@ package com.telecom.account.controller;
 import com.telecom.account.dto.CreditRequest;
 import com.telecom.account.service.MoneyService;
 import com.telecom.operations.dto.OperationResult;
-import com.telecom.operations.model.OperationStatus;
 import com.telecom.security.HeaderIdentityResolver;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -36,10 +35,6 @@ public class MoneyController {
                 request,
                 callerId
         );
-
-        if (result.status() == OperationStatus.PROCESSING) {
-            return ResponseEntity.accepted().body(result);
-        }
 
         return ResponseEntity.ok(result);
     }

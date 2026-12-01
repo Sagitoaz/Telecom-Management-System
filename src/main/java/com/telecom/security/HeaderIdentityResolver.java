@@ -18,7 +18,7 @@ public class HeaderIdentityResolver implements CallerIdentityResolver {
         String callerId = request.getHeader("X-Caller-Id");
 
         if (callerId == null || callerId.isBlank()) {
-            throw new IllegalArgumentException("Missing caller id header");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Missing caller id header");
         }
 
         callerId = callerId.trim();

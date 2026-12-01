@@ -9,6 +9,9 @@ spring:
       hibernate:
         type:
           preferred_uuid_jdbc_type: CHAR
+  jackson:
+    deserialization:
+      accept-float-as-int: false
 
 server:
   port: 8080

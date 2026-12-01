@@ -58,7 +58,7 @@ public class FinancialTransactionDAO {
             ps.setLong(9, amount);
             ps.setLong(10, oldBalance);
             ps.setLong(11, newBalance);
-            ps.setTimestamp(12, Timestamp.valueOf(eligibilityCheckedAt));
+            ps.setObject(12, eligibilityCheckedAt);
             ps.setString(13, logicalKey);
 
             return ps.executeUpdate();

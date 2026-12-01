@@ -28,6 +28,7 @@ public class ServiceAccount {
     @Column(name = "balance_vnd", nullable = false)
     private long balanceVnd;
 
+    @Getter
     @Column(name = "expires_at")
     private LocalDateTime expiresAt;
 
