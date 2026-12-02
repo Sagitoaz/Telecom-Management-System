@@ -13,6 +13,7 @@ import com.telecom.account.model.TxnSourceType;
 import com.telecom.account.repository.FinancialTransactionDAO;
 import com.telecom.account.repository.ServiceAccountDAO;
 import com.telecom.common.database.DatabaseClock;
+import com.telecom.common.performance.TransactionTiming;
 import com.telecom.operations.dto.OperationResult;
 import com.telecom.operations.model.OperationName;
 import com.telecom.operations.model.OperationStatus;
@@ -175,6 +176,8 @@ public class MoneyService {
 
         try (Connection connection = dataSource.getConnection()) {
 
+            long transactionStart = System.nanoTime();
+
             connection.setAutoCommit(false);
 
             boolean commitStarted = false;
@@ -217,6 +220,11 @@ public class MoneyService {
                 }
 
                 throw e;
+            } finally {
+                TransactionTiming.record(
+                        callerId,
+                        System.nanoTime() - transactionStart
+                );
             }
         }
     }
@@ -241,6 +249,8 @@ public class MoneyService {
         );
 
         try (Connection connection = dataSource.getConnection()) {
+
+            long transactionStart = System.nanoTime();
 
             connection.setAutoCommit(false);
 
@@ -285,6 +295,11 @@ public class MoneyService {
                 }
 
                 throw e;
+            } finally {
+                TransactionTiming.record(
+                        callerId,
+                        System.nanoTime() - transactionStart
+                );
             }
         }
     }
