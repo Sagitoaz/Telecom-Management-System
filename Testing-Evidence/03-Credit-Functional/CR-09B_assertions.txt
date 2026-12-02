@@ -1,9 +1,0 @@
-Test: CR-09B - Mã lỗi khi vượt trần số dư phải là BALANCE_LIMIT_EXCEEDED (theo api-contract)
-Status: FAIL
-ElapsedMs: 866
-
-[PASS] submit: HTTP 202 Accepted khi nhận operation mới | expected=[202] actual=[202]
-[PASS] submit: body của 202 là PROCESSING (202 KHÔNG đồng nghĩa SUCCEEDED) | expected=[PROCESSING] actual=[PROCESSING]
-[PASS] submit: code CREDIT_ACCEPTED | expected=[CREDIT_ACCEPTED] actual=[CREDIT_ACCEPTED]
-[PASS] operation status | expected=[FAILED] actual=[FAILED]
-[FAIL] result code phải phân biệt trần số dư (DEF-002) | expected=[BALANCE_LIMIT_EXCEEDED] actual=[CREDIT_REJECTED]

@@ -1,9 +1,0 @@
-Test: RC03 - Hai Worker không cùng giành được một lease còn hiệu lực (40 vòng, 2 thread/2 connection)
-Class: com.telecom.credit.it.CreditLeaseIT
-Method: RC03_twoWorkersCannotHoldSameValidLease
-Status: PASS
-Time: 21.282s
-
-Dòng bằng chứng (EVIDENCE) do test in ra:
-RC03 rounds=40 exactlyOneWinner=40 bothWon=0 noneWon=0
-

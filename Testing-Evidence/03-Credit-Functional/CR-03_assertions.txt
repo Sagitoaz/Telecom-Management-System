@@ -1,9 +1,0 @@
-Test: CR-03 - amountVnd âm bị từ chối bởi Bean Validation
-Status: PASS
-ElapsedMs: 851
-
-[PASS] HTTP status | expected=[400] actual=[400]
-[PASS] không tạo operation_request (validation chạy trước Transaction A) | expected=[0] actual=[0]
-[PASS]  balance không đổi | expected=[1000] actual=[1000]
-[PASS]  account.version không đổi | expected=[0] actual=[0]
-[PASS]  không có financial_transaction mới | expected=[0] actual=[0]

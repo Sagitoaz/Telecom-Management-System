@@ -1,7 +1,0 @@
--- [23:13:44.981] (root) SET @c=UUID(), @p=UUID(), @s=UUID(), @a=UUID(), @now=UTC_TIMESTAMP(6); INSERT INTO customer(id,full_name,birth_date,created_at) VALUES(@c,'IT cr13 20261129231230','1990-01-01',@now); INSERT INTO phone_number_inventory(id,msisdn,status,random_key,created_at,assigned_at) VALUES(@p,'09506854931','ASSIGNED',RAND(),@now,@now); INSERT INTO subscriber(id,customer_id,phone_number_id,status,activated_at) VALUES(@s,@c,@p,'ACTIVE',@now); INSERT INTO service_account(id,subscriber_id,account_type,balance_vnd,status,version,created_at) VALUES(@a,@s,'MAIN',1000,'ACTIVE',0,@now); SELECT @a AS account_id, @s AS subscriber_id, @c AS customer_id;
-account_id	subscriber_id	customer_id
-d9c2ff85-ec0f-11f1-81c2-3a43708001fb	d9c2ff83-ec0f-11f1-81c2-3a43708001fb	d9c2ff7d-ec0f-11f1-81c2-3a43708001fb
-
--- [23:13:45.304] (root) SELECT COUNT(*) FROM operation_request WHERE caller_id='it-cr13-29231230'
-0
-

@@ -1,9 +1,0 @@
-Test: AD06b - Queue đầy: sau khi có chỗ trống, operation từng bị từ chối được nhận lại (FIFO)
-Class: com.telecom.credit.it.MoneyQueueIT
-Method: AD06b_queueFullThenDrainAcceptsAgain
-Status: PASS
-Time: 0.004s
-
-Dòng bằng chứng (EVIDENCE) do test in ra:
-AD06b sau khi take 1 phần tử, offer lại operation từng bị từ chối => true
-

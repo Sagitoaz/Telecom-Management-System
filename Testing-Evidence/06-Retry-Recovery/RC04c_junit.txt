@@ -1,9 +1,0 @@
-Test: RC04c - Fencing: Worker có lease đã hết hạn (chưa ai giành lại) không được ghi tiền
-Class: com.telecom.credit.it.CreditLeaseIT
-Method: RC04c_expiredLeaseWorkerCannotUpdateMoney
-Status: PASS
-Time: 0.634s
-
-Dòng bằng chứng (EVIDENCE) do test in ra:
-RC04c W1 với lease đã hết hạn bị từ chối: Worker has lost execution right
-

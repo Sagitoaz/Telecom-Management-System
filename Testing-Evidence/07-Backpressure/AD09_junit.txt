@@ -1,9 +1,0 @@
-Test: AD09 - ClaimAdmissionControl (Semaphore) cấp đúng 4 permit, permit thứ 5 bị từ chối ngay
-Class: com.telecom.credit.it.MoneyQueueIT
-Method: AD09_semaphoreAllowsExactly4Permits
-Status: PASS
-Time: 0.003s
-
-Dòng bằng chứng (EVIDENCE) do test in ra:
-AD09 4 permit đầu true, permit thứ 5 false, sau release() lại true
-
