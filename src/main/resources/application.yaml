@@ -15,6 +15,12 @@ spring:
 
 server:
   port: 8080
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
+    accept-count: 100
+    max-connections: 8192
 
 # Mới dùng health để kiểm nền tảng; chưa có endpoint nghiệp vụ cộng/trừ tiền.
 management:
