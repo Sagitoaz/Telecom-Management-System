@@ -19,7 +19,11 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> {
             auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
             auth.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll();
-            auth.requestMatchers(HttpMethod.POST, "/api/v1/accounts/{accountId}/credits").permitAll();
+            auth.requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/accounts/{accountId}/credits",
+                    "/api/v1/accounts/{accountId}/debits"
+            ).permitAll();
         });
         return http.build();
     }
